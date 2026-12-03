@@ -1,1416 +1,1274 @@
 
 /* =====================================================
-   REFEREE CONTROL | TORNEO MOTOLINÍA 2027
+   REFEREE CONTROL SYSTEM
+   TORNEO MOTOLINÍA 2027
    UNIVERSIDAD MOTOLINÍA DEL PEDREGAL
-   SISTEMA DE GESTIÓN ARBITRAL
+   JAVASCRIPT PRINCIPAL
 ===================================================== */
 
 "use strict";
 
-/* =====================================================
-   1. CONFIGURACIÓN GENERAL
-===================================================== */
+document.addEventListener("DOMContentLoaded", iniciarSistema);
 
-const STORAGE_KEY = "motolinia_arbitraje_2027_v1";
+function iniciarSistema() {
 
-const DIAS = [
-    "2027-03-10",
-    "2027-03-11",
-    "2027-03-12",
-    "2027-03-13"
-];
+    /* =================================================
+       01. CONFIGURACIÓN GENERAL
+    ================================================= */
 
-const COLORES = {
-    azul: "#397df5",
-    azulClaro: "#75aaff",
-    verde: "#36d399",
-    naranja: "#f4b740",
-    rojo: "#f87171",
-    morado: "#a78bfa",
-    cyan: "#38bdf8",
-    gris: "#94a3b8",
-    borde: "#263750",
-    texto: "#8c9db7"
-};
+    const $ = id => document.getElementById(id);
 
-const $ = (id) => document.getElementById(id);
+    const $$ = selector =>
+        Array.from(document.querySelectorAll(selector));
 
-let fechaSeleccionada = DIAS[0];
-let canchaSeleccionada = "1";
-let partidoSeleccionado = null;
-let seccionActual = "dashboard";
+    const JORNADAS = [
+        "2027-03-10",
+        "2027-03-11",
+        "2027-03-12",
+        "2027-03-13"
+    ];
 
-let graficas = {};
+    const STORAGE_KEY = "motolinia_referee_2027_v2";
 
+    let fechaSeleccionada = JORNADAS[0];
+    let canchaSeleccionada = "C01";
+    let partidoSeleccionado = null;
 
-/* =====================================================
-   2. DATOS INICIALES DE DEMOSTRACIÓN
-===================================================== */
+    const graficas = {};
 
-const datosIniciales = {
+    const uid = prefijo =>
+        prefijo + "-" + Date.now() + "-" +
+        Math.random().toString(36).slice(2, 8);
 
-    configuracion: {
-        tournament: "Torneo Motolinía 2027",
-        venue: "Deportivo Juventud",
-        startDate: "2027-03-10",
-        endDate: "2027-03-13"
-    },
+    function texto(id, valor) {
+        const elemento = $(id);
 
-    canchas: [
-        {
-            id: "1",
-            nombre: "Cancha 01",
-            disciplina: "Fútbol",
-            ubicacion: "Zona deportiva"
-        },
-        {
-            id: "2",
-            nombre: "Cancha 02",
-            disciplina: "Básquetbol",
-            ubicacion: "Zona deportiva"
-        },
-        {
-            id: "3",
-            nombre: "Cancha 03",
-            disciplina: "Voleibol",
-            ubicacion: "Zona deportiva"
-        },
-        {
-            id: "4",
-            nombre: "Cancha 04",
-            disciplina: "Fútbol",
-            ubicacion: "Zona deportiva"
+        if (elemento) {
+            elemento.textContent = valor;
         }
-    ],
+    }
 
-    arbitros: [
-        {
-            id: "ARB-001",
-            nombre: "Árbitro 01",
-            disciplina: "Fútbol",
-            telefono: "",
-            correo: "",
-            estado: "Disponible",
-            disponibilidad: [...DIAS]
-        },
-        {
-            id: "ARB-002",
-            nombre: "Árbitro 02",
-            disciplina: "Básquetbol",
-            telefono: "",
-            correo: "",
-            estado: "Disponible",
-            disponibilidad: [...DIAS]
-        },
-        {
-            id: "ARB-003",
-            nombre: "Árbitro 03",
-            disciplina: "Voleibol",
-            telefono: "",
-            correo: "",
-            estado: "Disponible",
-            disponibilidad: [...DIAS]
-        },
-        {
-            id: "ARB-004",
-            nombre: "Árbitro 04",
-            disciplina: "Fútbol",
-            telefono: "",
-            correo: "",
-            estado: "Pendiente",
-            disponibilidad: [...DIAS]
+    function evento(id, tipo, funcion) {
+        const elemento = $(id);
+
+        if (elemento) {
+            elemento.addEventListener(tipo, funcion);
         }
-    ],
+    }
 
-    partidos: [
-        {
-            id: "PAR-001",
-            disciplina: "Fútbol",
-            categoria: "Primaria",
-            local: "Equipo A",
-            visitante: "Equipo B",
-            cancha: "1",
-            fecha: "2027-03-10",
-            inicio: "09:00",
-            fin: "09:45",
-            estado: "Programado",
-            marcadorLocal: 0,
-            marcadorVisitante: 0,
-            inicioReal: null,
-            finReal: null
-        },
-        {
-            id: "PAR-002",
-            disciplina: "Básquetbol",
-            categoria: "Secundaria",
-            local: "Equipo C",
-            visitante: "Equipo D",
-            cancha: "2",
-            fecha: "2027-03-10",
-            inicio: "09:30",
-            fin: "10:15",
-            estado: "Programado",
-            marcadorLocal: 0,
-            marcadorVisitante: 0,
-            inicioReal: null,
-            finReal: null
-        },
-        {
-            id: "PAR-003",
-            disciplina: "Voleibol",
-            categoria: "Preparatoria",
-            local: "Equipo E",
-            visitante: "Equipo F",
-            cancha: "3",
-            fecha: "2027-03-10",
-            inicio: "10:00",
-            fin: "10:45",
-            estado: "Programado",
-            marcadorLocal: 0,
-            marcadorVisitante: 0,
-            inicioReal: null,
-            finReal: null
-        }
-    ],
+    function escapar(valor) {
+        return String(valor ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
 
-    asignaciones: [
-        {
-            id: "ASG-001",
-            partido: "PAR-001",
-            arbitro: "ARB-001",
-            funcion: "Árbitro principal",
-            observaciones: "",
-            confirmacion: "Confirmado"
-        },
-        {
-            id: "ASG-002",
-            partido: "PAR-002",
-            arbitro: "ARB-002",
-            funcion: "Árbitro principal",
-            observaciones: "",
-            confirmacion: "Confirmado"
-        }
-    ],
-
-    incidencias: [],
-
-    notificaciones: []
-
-};
-
-
-/* =====================================================
-   3. ALMACENAMIENTO LOCAL
-===================================================== */
-
-function cargarDatos() {
-
-    try {
-
-        const datosGuardados = localStorage.getItem(STORAGE_KEY);
-
-        if (datosGuardados) {
-
-            const datos = JSON.parse(datosGuardados);
-
-            if (
-                Array.isArray(datos.canchas) &&
-                Array.isArray(datos.arbitros) &&
-                Array.isArray(datos.partidos) &&
-                Array.isArray(datos.asignaciones) &&
-                Array.isArray(datos.incidencias)
-            ) {
-                return {
-                    ...structuredClone(datosIniciales),
-                    ...datos
-                };
+    function iconos() {
+        try {
+            if (window.lucide) {
+                window.lucide.createIcons();
             }
-
+        } catch (error) {
+            console.warn("No se pudieron cargar los iconos", error);
         }
-
-    } catch (error) {
-
-        console.error("Error al cargar los datos:", error);
-
     }
 
-    return structuredClone(datosIniciales);
+    function formatoFecha(fecha) {
+        if (!fecha) return "—";
 
-}
+        const valor = new Date(fecha + "T12:00:00");
 
-let datos = cargarDatos();
-
-function guardarDatos() {
-
-    try {
-
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(datos)
-        );
-
-        return true;
-
-    } catch (error) {
-
-        console.error("Error al guardar:", error);
-
-        mostrarToast(
-            "No se pudieron guardar los datos en el navegador.",
-            "error"
-        );
-
-        return false;
-
+        return valor.toLocaleDateString("es-MX", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
     }
 
-}
 
+    /* =================================================
+       02. RELOJ EN TIEMPO REAL
+    ================================================= */
 
-/* =====================================================
-   4. FUNCIONES AUXILIARES
-===================================================== */
+    function actualizarReloj() {
 
-function generarID(prefijo) {
+        const hora = new Date().toLocaleTimeString("es-MX", {
+            timeZone: "America/Mexico_City",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hourCycle: "h23"
+        });
 
-    const identificador = globalThis.crypto?.randomUUID
-        ? crypto.randomUUID()
-        : Date.now() + "-" + Math.random().toString(36).slice(2);
-
-    return `${prefijo}-${identificador}`;
-
-}
-
-function escaparHTML(valor = "") {
-
-    return String(valor ?? "").replace(/[&<>"']/g, caracter => {
-
-        const entidades = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        };
-
-        return entidades[caracter];
-
-    });
-
-}
-
-function texto(id, valor) {
-
-    const elemento = $(id);
-
-    if (elemento) {
-        elemento.textContent = valor;
+        texto("reloj", hora);
     }
 
-}
+    actualizarReloj();
 
-function actualizarIconos() {
-
-    if (window.lucide) {
-        window.lucide.createIcons();
-    }
-
-}
-
-function formatoFecha(fecha) {
-
-    if (!fecha) return "—";
-
-    const valor = new Date(fecha + "T12:00:00");
-
-    return valor.toLocaleDateString("es-MX", {
-        day: "numeric",
-        month: "long"
-    });
-
-}
-
-function obtenerCancha(id) {
-
-    return datos.canchas.find(
-        cancha => cancha.id === String(id)
-    );
-
-}
-
-function obtenerArbitro(id) {
-
-    return datos.arbitros.find(
-        arbitro => arbitro.id === id
-    );
-
-}
-
-function obtenerPartido(id) {
-
-    return datos.partidos.find(
-        partido => partido.id === id
-    );
-
-}
-
-function asignacionesPartido(id) {
-
-    return datos.asignaciones.filter(
-        asignacion => asignacion.partido === id
-    );
-
-}
-
-function nombreArbitro(partidoID) {
-
-    const asignaciones = asignacionesPartido(partidoID);
-
-    const nombres = asignaciones.map(asignacion => {
-
-        return obtenerArbitro(asignacion.arbitro)?.nombre
-            || "Árbitro no disponible";
-
-    });
-
-    return nombres.length
-        ? nombres.join(", ")
-        : "Sin asignar";
-
-}
-
-function horariosCruzan(inicioA, finA, inicioB, finB) {
-
-    return inicioA < finB && inicioB < finA;
-
-}
-
-function filaVacia(columnas, mensaje) {
-
-    return `
-        <tr>
-            <td colspan="${columnas}">
-                <div class="empty-state">
-                    <i data-lucide="clipboard-list"></i>
-                    <p>${escaparHTML(mensaje)}</p>
-                </div>
-            </td>
-        </tr>
-    `;
-
-}
+    setInterval(actualizarReloj, 1000);
 
 
-/* =====================================================
-   5. NOTIFICACIONES
-===================================================== */
+    /* =================================================
+       03. NAVEGACIÓN PRINCIPAL
+    ================================================= */
 
-function mostrarToast(mensaje, tipo = "success") {
+    function cambiarSeccion(nombre) {
 
-    const contenedor = $("toastContainer");
+        $$(".page-section").forEach(seccion => {
 
-    if (!contenedor) return;
+            const activa = seccion.id === nombre;
 
-    const iconos = {
-        success: "check-circle",
-        error: "alert-circle",
-        warning: "triangle-alert",
-        info: "info"
-    };
+            seccion.hidden = !activa;
 
-    const toast = document.createElement("div");
-
-    toast.className = `toast ${tipo}`;
-
-    toast.innerHTML = `
-        <i data-lucide="${iconos[tipo] || "info"}"></i>
-        <span>${escaparHTML(mensaje)}</span>
-    `;
-
-    contenedor.appendChild(toast);
-
-    actualizarIconos();
-
-    setTimeout(() => toast.remove(), 4500);
-
-}
-
-function registrarNotificacion(mensaje) {
-
-    datos.notificaciones.unshift({
-        id: generarID("NOT"),
-        mensaje,
-        fecha: new Date().toISOString()
-    });
-
-    datos.notificaciones = datos.notificaciones.slice(0, 100);
-
-}
-
-function renderNotificaciones() {
-
-    $("notificationsList").innerHTML =
-        datos.notificaciones.length
-            ? datos.notificaciones.map(notificacion => `
-                <div>
-                    <strong>
-                        ${escaparHTML(notificacion.mensaje)}
-                    </strong>
-                    <p>
-                        ${new Date(notificacion.fecha)
-                            .toLocaleString("es-MX")}
-                    </p>
-                </div>
-            `).join("")
-            : "<p>No hay notificaciones nuevas.</p>";
-
-}
-
-
-/* =====================================================
-   6. NAVEGACIÓN ENTRE MÓDULOS
-===================================================== */
-
-function cambiarSeccion(seccion) {
-
-    const destino = $(seccion);
-
-    if (!destino) return;
-
-    seccionActual = seccion;
-
-    document.querySelectorAll(".page-section")
-        .forEach(elemento => {
-
-            const activa = elemento.id === seccion;
-
-            elemento.classList.toggle("active", activa);
-            elemento.hidden = !activa;
+            seccion.classList.toggle("active", activa);
 
         });
 
-    document.querySelectorAll(".nav-link[data-section]")
-        .forEach(boton => {
+        $$(".nav-link").forEach(boton => {
 
             boton.classList.toggle(
                 "active",
-                boton.dataset.section === seccion
+                boton.dataset.section === nombre
             );
 
         });
 
-    $("sidebar").classList.remove("open");
+        $("sidebar")?.classList.remove("open");
 
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
-
-    renderizarTodo();
-
-}
-
-document.querySelectorAll("[data-section]")
-    .forEach(boton => {
-
-        boton.addEventListener("click", () => {
-            cambiarSeccion(boton.dataset.section);
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
         });
 
-    });
+        if (nombre === "reportes") {
+            actualizarGraficas();
+        }
 
-document.querySelectorAll("[data-go]")
-    .forEach(boton => {
-
-        boton.addEventListener("click", () => {
-            cambiarSeccion(boton.dataset.go);
-        });
-
-    });
-
-$("menuToggle").addEventListener("click", () => {
-
-    $("sidebar").classList.toggle("open");
-
-});
-
-document.addEventListener("click", evento => {
-
-    if (
-        window.innerWidth <= 1000 &&
-        !$("sidebar").contains(evento.target) &&
-        !$("menuToggle").contains(evento.target)
-    ) {
-
-        $("sidebar").classList.remove("open");
-
+        if (nombre === "dashboard") {
+            actualizarGraficas();
+        }
     }
 
-});
+    $$(".nav-link[data-section]").forEach(boton => {
 
+        boton.addEventListener("click", () => {
 
-/* =====================================================
-   7. RELOJ Y PANTALLA COMPLETA
-===================================================== */
+            cambiarSeccion(boton.dataset.section);
 
-function actualizarReloj() {
+        });
 
-    texto("reloj", new Date().toLocaleTimeString("es-MX", {
-        timeZone: "America/Mexico_City",
-        hour12: false
-    }));
+    });
 
-}
+    $$("[data-go]").forEach(boton => {
 
-setInterval(actualizarReloj, 1000);
+        boton.addEventListener("click", () => {
 
-$("fullscreenBtn").addEventListener("click", async () => {
+            cambiarSeccion(boton.dataset.go);
 
-    try {
+        });
 
-        if (!document.fullscreenElement) {
+    });
 
-            await document.documentElement.requestFullscreen();
+    evento("menuToggle", "click", () => {
 
-        } else {
+        $("sidebar")?.classList.toggle("open");
 
-            await document.exitFullscreen();
+    });
+
+    evento("fullscreenBtn", "click", async () => {
+
+        try {
+
+            if (!document.fullscreenElement) {
+
+                await document.documentElement.requestFullscreen();
+
+            } else {
+
+                await document.exitFullscreen();
+
+            }
+
+        } catch (error) {
+
+            notificar(
+                "La pantalla completa no está disponible.",
+                "warning"
+            );
 
         }
 
-    } catch {
-
-        mostrarToast(
-            "La pantalla completa no está disponible.",
-            "warning"
-        );
-
-    }
-
-});
-
-
-/* =====================================================
-   8. VENTANAS MODALES
-===================================================== */
-
-function abrirModal(id) {
-
-    const modal = $(id);
-
-    if (modal && !modal.open) {
-        modal.showModal();
-    }
-
-    actualizarIconos();
-
-}
-
-function cerrarModal(id) {
-
-    const modal = $(id);
-
-    if (modal?.open) {
-        modal.close();
-    }
-
-}
-
-document.querySelectorAll("[data-close]")
-    .forEach(boton => {
-
-        boton.addEventListener("click", () => {
-            cerrarModal(boton.dataset.close);
-        });
-
     });
 
-document.querySelectorAll("dialog")
-    .forEach(modal => {
 
-        modal.addEventListener("click", evento => {
+    /* =================================================
+       04. BASE DE DATOS INICIAL DE DEMOSTRACIÓN
+    ================================================= */
 
-            if (evento.target === modal) {
+    const datosIniciales = {
 
-                const rect = modal.getBoundingClientRect();
+        configuracion: {
+            tournament: "Torneo Motolinía 2027",
+            venue: "Deportivo Juventud",
+            startDate: "2027-03-10",
+            endDate: "2027-03-13"
+        },
 
-                if (
-                    evento.clientX < rect.left ||
-                    evento.clientX > rect.right ||
-                    evento.clientY < rect.top ||
-                    evento.clientY > rect.bottom
-                ) {
-                    modal.close();
+        canchas: [
+
+            {
+                id: "C01",
+                nombre: "Cancha 01",
+                disciplina: "Fútbol",
+                ubicacion: "Zona deportiva A"
+            },
+
+            {
+                id: "C02",
+                nombre: "Cancha 02",
+                disciplina: "Básquetbol",
+                ubicacion: "Zona deportiva B"
+            },
+
+            {
+                id: "C03",
+                nombre: "Cancha 03",
+                disciplina: "Voleibol",
+                ubicacion: "Zona deportiva C"
+            },
+
+            {
+                id: "C04",
+                nombre: "Cancha 04",
+                disciplina: "Fútbol",
+                ubicacion: "Zona deportiva D"
+            }
+
+        ],
+
+        arbitros: [
+
+            {
+                id: "ARB-001",
+                nombre: "Árbitro de prueba 01",
+                disciplina: "Fútbol",
+                telefono: "",
+                correo: "",
+                estado: "Disponible",
+                disponibilidad: [...JORNADAS]
+            },
+
+            {
+                id: "ARB-002",
+                nombre: "Árbitro de prueba 02",
+                disciplina: "Básquetbol",
+                telefono: "",
+                correo: "",
+                estado: "Disponible",
+                disponibilidad: [...JORNADAS]
+            },
+
+            {
+                id: "ARB-003",
+                nombre: "Árbitro de prueba 03",
+                disciplina: "Voleibol",
+                telefono: "",
+                correo: "",
+                estado: "Disponible",
+                disponibilidad: [...JORNADAS]
+            },
+
+            {
+                id: "ARB-004",
+                nombre: "Árbitro de prueba 04",
+                disciplina: "Fútbol",
+                telefono: "",
+                correo: "",
+                estado: "Pendiente",
+                disponibilidad: [...JORNADAS]
+            }
+
+        ],
+
+        partidos: [
+
+            {
+                id: "P001",
+                disciplina: "Fútbol",
+                categoria: "Secundaria",
+                local: "Motolinía A",
+                visitante: "Equipo invitado A",
+                cancha: "C01",
+                fecha: "2027-03-10",
+                inicio: "09:00",
+                fin: "09:45",
+                estado: "Programado",
+                marcadorLocal: 0,
+                marcadorVisitante: 0,
+                inicioReal: null,
+                segundos: 0
+            },
+
+            {
+                id: "P002",
+                disciplina: "Básquetbol",
+                categoria: "Preparatoria",
+                local: "Motolinía B",
+                visitante: "Equipo invitado B",
+                cancha: "C02",
+                fecha: "2027-03-10",
+                inicio: "09:30",
+                fin: "10:15",
+                estado: "Programado",
+                marcadorLocal: 0,
+                marcadorVisitante: 0,
+                inicioReal: null,
+                segundos: 0
+            },
+
+            {
+                id: "P003",
+                disciplina: "Voleibol",
+                categoria: "Secundaria",
+                local: "Motolinía C",
+                visitante: "Equipo invitado C",
+                cancha: "C03",
+                fecha: "2027-03-10",
+                inicio: "10:00",
+                fin: "10:45",
+                estado: "Programado",
+                marcadorLocal: 0,
+                marcadorVisitante: 0,
+                inicioReal: null,
+                segundos: 0
+            },
+
+            {
+                id: "P004",
+                disciplina: "Fútbol",
+                categoria: "Primaria",
+                local: "Equipo A",
+                visitante: "Equipo B",
+                cancha: "C01",
+                fecha: "2027-03-11",
+                inicio: "10:00",
+                fin: "10:45",
+                estado: "Programado",
+                marcadorLocal: 0,
+                marcadorVisitante: 0,
+                inicioReal: null,
+                segundos: 0
+            },
+
+            {
+                id: "P005",
+                disciplina: "Básquetbol",
+                categoria: "Secundaria",
+                local: "Equipo C",
+                visitante: "Equipo D",
+                cancha: "C02",
+                fecha: "2027-03-12",
+                inicio: "11:00",
+                fin: "11:45",
+                estado: "Programado",
+                marcadorLocal: 0,
+                marcadorVisitante: 0,
+                inicioReal: null,
+                segundos: 0
+            },
+
+            {
+                id: "P006",
+                disciplina: "Voleibol",
+                categoria: "Preparatoria",
+                local: "Finalista A",
+                visitante: "Finalista B",
+                cancha: "C03",
+                fecha: "2027-03-13",
+                inicio: "12:00",
+                fin: "12:45",
+                estado: "Programado",
+                marcadorLocal: 0,
+                marcadorVisitante: 0,
+                inicioReal: null,
+                segundos: 0
+            }
+
+        ],
+
+        asignaciones: [
+
+            {
+                id: "AS001",
+                partido: "P001",
+                arbitro: "ARB-001",
+                funcion: "Árbitro principal",
+                confirmacion: "Confirmado",
+                observaciones: ""
+            },
+
+            {
+                id: "AS002",
+                partido: "P002",
+                arbitro: "ARB-002",
+                funcion: "Árbitro principal",
+                confirmacion: "Confirmado",
+                observaciones: ""
+            }
+
+        ],
+
+        incidencias: []
+
+    };
+
+
+    /* =================================================
+       05. ALMACENAMIENTO LOCAL
+    ================================================= */
+
+    function cargarDatos() {
+
+        try {
+
+            const guardados = localStorage.getItem(STORAGE_KEY);
+
+            if (guardados) {
+
+                const datos = JSON.parse(guardados);
+
+                const listas = [
+                    "canchas",
+                    "arbitros",
+                    "partidos",
+                    "asignaciones",
+                    "incidencias"
+                ];
+
+                if (listas.every(clave =>
+                    Array.isArray(datos[clave])
+                )) {
+
+                    return {
+                        ...datosIniciales,
+                        ...datos
+                    };
+
                 }
 
             }
 
+        } catch (error) {
+
+            console.warn("Error al recuperar datos:", error);
+
+        }
+
+        return JSON.parse(JSON.stringify(datosIniciales));
+    }
+
+    let db = cargarDatos();
+
+    function guardarDatos() {
+
+        try {
+
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(db)
+            );
+
+            return true;
+
+        } catch (error) {
+
+            notificar(
+                "No fue posible guardar los datos en este navegador.",
+                "error"
+            );
+
+            return false;
+
+        }
+
+    }
+
+    function guardarYActualizar(mensaje) {
+
+        const guardado = guardarDatos();
+
+        actualizarTodo();
+
+        if (mensaje && guardado) {
+            notificar(mensaje, "success");
+        }
+
+    }
+
+
+    /* =================================================
+       06. FUNCIONES DE CONSULTA
+    ================================================= */
+
+    function buscarCancha(id) {
+        return db.canchas.find(c => c.id === id);
+    }
+
+    function buscarArbitro(id) {
+        return db.arbitros.find(a => a.id === id);
+    }
+
+    function buscarPartido(id) {
+        return db.partidos.find(p => p.id === id);
+    }
+
+    function asignacionesPartido(id) {
+
+        return db.asignaciones.filter(
+            a => a.partido === id
+        );
+
+    }
+
+    function arbitroPrincipal(id) {
+
+        const asignacion = asignacionesPartido(id).find(
+            a => a.funcion === "Árbitro principal" &&
+                 a.confirmacion === "Confirmado"
+        );
+
+        return asignacion
+            ? buscarArbitro(asignacion.arbitro)
+            : null;
+
+    }
+
+    function nombreArbitro(id) {
+
+        return arbitroPrincipal(id)?.nombre ||
+            "Sin árbitro";
+
+    }
+
+    function partidosJornada() {
+
+        return db.partidos
+            .filter(p => p.fecha === fechaSeleccionada)
+            .sort((a, b) => a.inicio.localeCompare(b.inicio));
+
+    }
+
+    function partidosCancha(id) {
+
+        return partidosJornada().filter(
+            p => p.cancha === id
+        );
+
+    }
+
+    function partidoCancha(id) {
+
+        const partidos = partidosCancha(id);
+
+        return partidos.find(p => p.estado === "En juego") ||
+            partidos.find(p => p.estado !== "Finalizado") ||
+            partidos[partidos.length - 1] ||
+            null;
+
+    }
+
+    function estadoArbitro(arbitro) {
+
+        const activo = db.asignaciones.some(a => {
+
+            const partido = buscarPartido(a.partido);
+
+            return a.arbitro === arbitro.id &&
+                a.confirmacion === "Confirmado" &&
+                partido?.estado === "En juego";
+
         });
 
-    });
+        return activo ? "En cancha" : arbitro.estado;
 
+    }
 
-/* =====================================================
-   9. ESTADOS DE LOS ENCUENTROS
-===================================================== */
+    function estadoPartido(partido) {
 
-function estadoPartido(partido) {
+        if (!partido) {
 
-    if (!partido) {
+            return {
+                texto: "Disponible",
+                color: "gray"
+            };
+
+        }
+
+        if (partido.estado === "Finalizado") {
+
+            return {
+                texto: "Finalizado",
+                color: "blue"
+            };
+
+        }
+
+        if (partido.estado === "En juego") {
+
+            return {
+                texto: "En juego",
+                color: "green"
+            };
+
+        }
+
+        if (!arbitroPrincipal(partido.id)) {
+
+            return {
+                texto: "Sin árbitro",
+                color: "red"
+            };
+
+        }
 
         return {
-            texto: "Disponible",
-            color: "gray"
+            texto: "Programado",
+            color: "orange"
         };
 
     }
 
-    if (partido.estado === "Finalizado") {
-
-        return {
-            texto: "Finalizado",
-            color: "blue"
-        };
-
-    }
-
-    if (partido.estado === "En juego") {
-
-        return {
-            texto: "En juego",
-            color: "green"
-        };
-
-    }
-
-    if (!asignacionesPartido(partido.id).length) {
-
-        return {
-            texto: "Sin árbitro",
-            color: "red"
-        };
-
-    }
-
-    return {
-        texto: "Programado",
-        color: "orange"
-    };
-
-}
-
-function etiquetaEstado(partido) {
-
-    const estado = estadoPartido(partido);
-
-    return `
-        <span class="court-status ${estado.color}">
-            ${estado.texto}
-        </span>
-    `;
-
-}
-
-function estadoArbitro(arbitro) {
-
-    const activo = datos.asignaciones.some(asignacion => {
-
-        const partido = obtenerPartido(asignacion.partido);
-
-        return asignacion.arbitro === arbitro.id &&
-            partido?.estado === "En juego";
-
-    });
-
-    return activo ? "En cancha" : arbitro.estado;
-
-}
-
-
-/* =====================================================
-   10. ESTADÍSTICAS GENERALES
-===================================================== */
-
-function actualizarEstadisticas() {
-
-    const total = datos.arbitros.length;
-
-    const activos = datos.arbitros.filter(
-        arbitro => estadoArbitro(arbitro) === "En cancha"
-    ).length;
-
-    const disponibles = datos.arbitros.filter(
-        arbitro => estadoArbitro(arbitro) === "Disponible"
-    ).length;
-
-    const pendientes = datos.arbitros.filter(
-        arbitro => estadoArbitro(arbitro) === "Pendiente"
-    ).length;
-
-    const sinArbitro = datos.partidos.filter(partido => {
-
-        return partido.estado !== "Finalizado" &&
-            !asignacionesPartido(partido.id).length;
-
-    }).length;
-
-    texto("totalArbitros", total);
-    texto("arbitrosActivos", activos);
-    texto("arbitrosDisponibles", disponibles);
-    texto("arbitrosPendientes", pendientes);
-    texto("totalPartidos", datos.partidos.length);
-    texto("partidosPendientes", sinArbitro);
-
-    texto("chartActive", activos);
-    texto("chartAvailable", disponibles);
-    texto("chartPending", pendientes);
-
-    texto(
-        "incidenciasCount",
-        datos.incidencias.filter(
-            incidencia => incidencia.estado !== "Resuelta"
-        ).length
-    );
-
-    return {
-        activos,
-        disponibles,
-        pendientes
-    };
-
-}
-
-
-/* =====================================================
-   11. GRÁFICOS VECTORIALES DE CANCHAS
-===================================================== */
-
-function graficoCancha(disciplina) {
-
-    if (disciplina === "Básquetbol") {
+    function etiquetaEstado(nombre, color) {
 
         return `
-            <svg viewBox="0 0 320 180"
-                 role="img"
-                 aria-label="Cancha de básquetbol">
-
-                <rect width="320" height="180"
-                      rx="10" fill="#b77b45"/>
-
-                <g stroke="#ffffff"
-                   stroke-width="2" fill="none">
-
-                    <rect x="15" y="15"
-                          width="290" height="150"/>
-
-                    <line x1="160" y1="15"
-                          x2="160" y2="165"/>
-
-                    <circle cx="160" cy="90" r="25"/>
-
-                    <rect x="15" y="60"
-                          width="60" height="60"/>
-
-                    <rect x="245" y="60"
-                          width="60" height="60"/>
-
-                    <circle cx="75" cy="90" r="22"/>
-                    <circle cx="245" cy="90" r="22"/>
-
-                    <path d="M15 25 H40 A75 75 0 0 1 40 155 H15"/>
-
-                    <path d="M305 25 H280 A75 75 0 0 0 280 155 H305"/>
-
-                    <circle cx="34" cy="90" r="5"/>
-                    <circle cx="286" cy="90" r="5"/>
-
-                </g>
-
-            </svg>
+            <span class="status-badge ${color}">
+                ${escapar(nombre)}
+            </span>
         `;
 
     }
 
-    if (disciplina === "Voleibol") {
+    function tablaVacia(columnas, mensaje) {
 
         return `
-            <svg viewBox="0 0 320 180"
-                 role="img"
-                 aria-label="Cancha de voleibol">
-
-                <rect width="320" height="180"
-                      rx="10" fill="#175d8a"/>
-
-                <rect x="25" y="20"
-                      width="270" height="140"
-                      fill="#ce8b47"/>
-
-                <g stroke="#ffffff"
-                   stroke-width="2" fill="none">
-
-                    <rect x="25" y="20"
-                          width="270" height="140"/>
-
-                    <line x1="160" y1="20"
-                          x2="160" y2="160"/>
-
-                    <line x1="115" y1="20"
-                          x2="115" y2="160"/>
-
-                    <line x1="205" y1="20"
-                          x2="205" y2="160"/>
-
-                    <line x1="160" y1="5"
-                          x2="160" y2="175"
-                          stroke-width="5"
-                          stroke-dasharray="4 3"/>
-
-                </g>
-
-            </svg>
+            <tr>
+                <td colspan="${columnas}" class="empty-state">
+                    ${escapar(mensaje)}
+                </td>
+            </tr>
         `;
 
     }
 
-    return `
-        <svg viewBox="0 0 320 180"
-             role="img"
-             aria-label="Cancha de fútbol">
 
-            <rect width="320" height="180"
-                  rx="10" fill="#17633f"/>
+    /* =================================================
+       07. SELECTOR DE JORNADAS
+    ================================================= */
 
-            <g fill="#ffffff" opacity="0.05">
-
-                <rect x="0" width="40" height="180"/>
-                <rect x="80" width="40" height="180"/>
-                <rect x="160" width="40" height="180"/>
-                <rect x="240" width="40" height="180"/>
-
-            </g>
-
-            <g stroke="#ffffff"
-               stroke-width="2" fill="none">
-
-                <rect x="15" y="15"
-                      width="290" height="150"/>
-
-                <line x1="160" y1="15"
-                      x2="160" y2="165"/>
-
-                <circle cx="160" cy="90" r="28"/>
-
-                <rect x="15" y="45"
-                      width="55" height="90"/>
-
-                <rect x="250" y="45"
-                      width="55" height="90"/>
-
-                <rect x="15" y="67"
-                      width="22" height="46"/>
-
-                <rect x="283" y="67"
-                      width="22" height="46"/>
-
-                <path d="M70 67 Q95 90 70 113"/>
-                <path d="M250 67 Q225 90 250 113"/>
-
-            </g>
-
-            <circle cx="160" cy="90"
-                    r="3" fill="#ffffff"/>
-
-        </svg>
-    `;
-
-}
-
-
-/* =====================================================
-   12. MAPA OPERATIVO
-===================================================== */
-
-function partidosDeCancha(canchaID) {
-
-    return datos.partidos.filter(partido => {
-
-        return partido.cancha === canchaID &&
-            partido.fecha === fechaSeleccionada;
-
-    }).sort((a, b) => a.inicio.localeCompare(b.inicio));
-
-}
-
-function partidoPrincipal(canchaID) {
-
-    const partidos = partidosDeCancha(canchaID);
-
-    return partidos.find(p => p.estado === "En juego")
-        || partidos.find(p => p.estado !== "Finalizado")
-        || partidos[partidos.length - 1]
-        || null;
-
-}
-
-function renderCanchas() {
-
-    const contenido = datos.canchas.map(cancha => {
-
-        const partido = partidoPrincipal(cancha.id);
-        const estado = estadoPartido(partido);
-
-        return `
-            <button
-                class="court-card
-                ${canchaSeleccionada === cancha.id ? "selected" : ""}"
-                data-court="${escaparHTML(cancha.id)}"
-                type="button">
-
-                <div class="court-header">
-
-                    <div>
-                        <h3>${escaparHTML(cancha.nombre)}</h3>
-                        <p>${escaparHTML(cancha.disciplina)}</p>
-                    </div>
-
-                    <span class="court-status ${estado.color}">
-                        ${estado.texto}
-                    </span>
-
-                </div>
-
-                <div class="court-graphic">
-
-                    ${graficoCancha(cancha.disciplina)}
-
-                </div>
-
-                <div class="court-details">
-
-                    <span>
-                        <i data-lucide="user-round"></i>
-                        ${partido
-                            ? escaparHTML(nombreArbitro(partido.id))
-                            : "Sin encuentro"}
-                    </span>
-
-                    <span>
-                        <i data-lucide="clock"></i>
-                        ${partido
-                            ? `${partido.inicio} - ${partido.fin}`
-                            : "Sin horario"}
-                    </span>
-
-                </div>
-
-                <div class="court-footer">
-
-                    <span>
-                        ${partidosDeCancha(cancha.id).length}
-                        encuentros · Ver información
-                    </span>
-
-                    <i data-lucide="arrow-up-right"></i>
-
-                </div>
-
-            </button>
-        `;
-
-    }).join("");
-
-    $("courtsGrid").innerHTML = contenido;
-
-    $("allCourtsGrid").innerHTML = contenido;
-
-}
-
-function seleccionarCancha(id) {
-
-    canchaSeleccionada = String(id);
-
-    partidoSeleccionado =
-        partidoPrincipal(canchaSeleccionada)?.id || null;
-
-    if (seccionActual !== "dashboard") {
-
-        cambiarSeccion("dashboard");
-
-    } else {
-
-        renderizarTodo();
-
-    }
-
-    document.querySelector(".court-information")
-        ?.scrollIntoView({
-            behavior: "smooth",
-            block: "nearest"
-        });
-
-}
-
-
-/* =====================================================
-   13. SELECTOR DE JORNADAS
-===================================================== */
-
-document.querySelectorAll(".date-button")
-    .forEach(boton => {
+    $$(".date-button").forEach(boton => {
 
         boton.addEventListener("click", () => {
 
             fechaSeleccionada = boton.dataset.date;
 
-            partidoSeleccionado =
-                partidoPrincipal(canchaSeleccionada)?.id || null;
+            partidoSeleccionado = null;
 
-            document.querySelectorAll(".date-button")
-                .forEach(elemento => {
+            $$(".date-button").forEach(item => {
 
-                    elemento.classList.toggle(
-                        "active",
-                        elemento === boton
-                    );
+                const activa =
+                    item.dataset.date === fechaSeleccionada;
 
-                });
+                item.classList.toggle("active", activa);
 
-            $("agendaDate").value = fechaSeleccionada;
+                item.setAttribute("aria-pressed", activa);
 
-            renderizarTodo();
+            });
+
+            actualizarTodo();
+
+            notificar(
+                "Jornada: " + formatoFecha(fechaSeleccionada),
+                "info"
+            );
 
         });
 
     });
 
 
-/* =====================================================
-   14. DETALLE DEL ENCUENTRO
-===================================================== */
+    /* =================================================
+       08. NOTIFICACIONES FLOTANTES
+    ================================================= */
 
-function renderEncuentro() {
+    function notificar(mensaje, tipo = "info") {
 
-    const cancha = obtenerCancha(canchaSeleccionada);
+        const contenedor = $("toastContainer");
 
-    let partido = obtenerPartido(partidoSeleccionado);
+        if (!contenedor) return;
 
-    if (
-        !partido ||
-        partido.cancha !== canchaSeleccionada ||
-        partido.fecha !== fechaSeleccionada
-    ) {
+        const toast = document.createElement("div");
 
-        partido = partidoPrincipal(canchaSeleccionada);
+        toast.className = "toast " + tipo;
 
-        partidoSeleccionado = partido?.id || null;
+        const icono = {
+            success: "check-circle",
+            error: "circle-alert",
+            warning: "triangle-alert",
+            info: "info"
+        }[tipo] || "info";
+
+        toast.innerHTML = `
+            <i data-lucide="${icono}"></i>
+            <span>${escapar(mensaje)}</span>
+        `;
+
+        contenedor.appendChild(toast);
+
+        iconos();
+
+        setTimeout(() => toast.remove(), 4000);
 
     }
 
-    const estado = estadoPartido(partido);
 
-    texto(
-        "selectedCourt",
-        cancha
-            ? `${cancha.nombre} · ${cancha.disciplina}`
-            : "Sin cancha seleccionada"
-    );
+    /* =================================================
+       09. INDICADORES ESTADÍSTICOS
+    ================================================= */
 
-    $("selectedStatus").className =
-        `court-status ${estado.color}`;
+    function actualizarIndicadores() {
 
-    texto("selectedStatus", estado.texto);
+        const activos = db.arbitros.filter(
+            a => estadoArbitro(a) === "En cancha"
+        ).length;
 
-    texto("teamLocal", partido?.local || "—");
-    texto("teamVisitante", partido?.visitante || "—");
+        const disponibles = db.arbitros.filter(
+            a => estadoArbitro(a) === "Disponible" &&
+            a.disponibilidad.includes(fechaSeleccionada)
+        ).length;
 
-    texto(
-        "scoreLocal",
-        partido ? partido.marcadorLocal : "—"
-    );
+        const pendientes = db.arbitros.filter(
+            a => estadoArbitro(a) === "Pendiente"
+        ).length;
 
-    texto(
-        "scoreVisitante",
-        partido ? partido.marcadorVisitante : "—"
-    );
+        const sinArbitro = partidosJornada().filter(
+            p => p.estado !== "Finalizado" &&
+            !arbitroPrincipal(p.id)
+        ).length;
 
-    texto(
-        "selectedReferee",
-        partido ? nombreArbitro(partido.id) : "Sin encuentro"
-    );
+        texto("totalArbitros", db.arbitros.length);
+        texto("arbitrosActivos", activos);
+        texto("arbitrosDisponibles", disponibles);
+        texto("arbitrosPendientes", pendientes);
+        texto("totalPartidos", db.partidos.length);
+        texto("partidosPendientes", sinArbitro);
 
-    texto("selectedCategory", partido?.categoria || "—");
+        texto("chartActive", activos);
+        texto("chartAvailable", disponibles);
+        texto("chartPending", pendientes);
 
-    texto(
-        "selectedSchedule",
-        partido ? `${partido.inicio} - ${partido.fin}` : "—"
-    );
-
-    texto("selectedDate", formatoFecha(fechaSeleccionada));
-
-    $("assignRefereeBtn").disabled =
-        !partido || partido.estado === "Finalizado";
-
-    $("startMatchBtn").disabled =
-        !partido ||
-        partido.estado !== "Programado" ||
-        !asignacionesPartido(partido.id).length;
-
-    $("finishMatchBtn").disabled =
-        !partido || partido.estado !== "En juego";
-
-    $("reportIncidentBtn").disabled = !cancha;
-
-    renderSelectorEncuentro();
-
-    actualizarCronometro();
-
-}
-
-function renderSelectorEncuentro() {
-
-    let selector = $("courtMatchSelector");
-
-    if (!selector) {
-
-        selector = document.createElement("select");
-
-        selector.id = "courtMatchSelector";
-
-        selector.setAttribute(
-            "aria-label",
-            "Seleccionar encuentro de la cancha"
+        texto(
+            "incidenciasCount",
+            db.incidencias.filter(
+                i => i.estado !== "Resuelta"
+            ).length
         );
 
-        selector.style.marginBottom = "15px";
+    }
 
-        document.querySelector(".match-score")
-            .before(selector);
 
-        selector.addEventListener("change", () => {
+    /* =================================================
+       10. GRÁFICOS VECTORIALES DE CANCHAS
+    ================================================= */
 
-            partidoSeleccionado = selector.value;
+    function graficoCancha(disciplina, activo) {
 
-            renderEncuentro();
+        const marcador = activo
+            ? `
+                <circle
+                    class="referee-marker"
+                    cx="175" cy="110" r="6"
+                    fill="#fbbf24"
+                    stroke="white"
+                    stroke-width="2"
+                />
+            `
+            : "";
 
-        });
+        if (disciplina === "Fútbol") {
+
+            return `
+                <svg viewBox="0 0 320 180"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <rect width="320" height="180"
+                          rx="8" fill="#17633f"/>
+
+                    ${Array.from({length: 8}, (_, i) => `
+                        <rect x="${i * 40}" y="0"
+                              width="40" height="180"
+                              fill="${i % 2 ? "#ffffff08" : "#00000008"}"/>
+                    `).join("")}
+
+                    <g fill="none"
+                       stroke="#ffffffcc"
+                       stroke-width="1.7">
+
+                        <rect x="15" y="15"
+                              width="290" height="150"/>
+
+                        <line x1="160" y1="15"
+                              x2="160" y2="165"/>
+
+                        <circle cx="160" cy="90" r="25"/>
+
+                        <rect x="15" y="45"
+                              width="50" height="90"/>
+
+                        <rect x="255" y="45"
+                              width="50" height="90"/>
+
+                        <rect x="15" y="65"
+                              width="20" height="50"/>
+
+                        <rect x="285" y="65"
+                              width="20" height="50"/>
+
+                        <rect x="5" y="75"
+                              width="10" height="30"/>
+
+                        <rect x="305" y="75"
+                              width="10" height="30"/>
+
+                    </g>
+
+                    <circle cx="160" cy="90" r="2"
+                            fill="white"/>
+
+                    ${marcador}
+
+                </svg>
+            `;
+
+        }
+
+        if (disciplina === "Básquetbol") {
+
+            return `
+                <svg viewBox="0 0 320 180"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <rect width="320" height="180"
+                          rx="8" fill="#a66d39"/>
+
+                    ${Array.from({length: 15}, (_, i) => `
+                        <line x1="0" y1="${i * 12}"
+                              x2="320" y2="${i * 12}"
+                              stroke="#ffffff15"/>
+                    `).join("")}
+
+                    <g fill="none"
+                       stroke="#fff4df"
+                       stroke-width="1.7">
+
+                        <rect x="15" y="15"
+                              width="290" height="150"/>
+
+                        <line x1="160" y1="15"
+                              x2="160" y2="165"/>
+
+                        <circle cx="160" cy="90" r="25"/>
+
+                        <rect x="15" y="60"
+                              width="55" height="60"/>
+
+                        <rect x="250" y="60"
+                              width="55" height="60"/>
+
+                        <circle cx="70" cy="90" r="30"/>
+
+                        <circle cx="250" cy="90" r="30"/>
+
+                        <path d="M15 25 Q160 90 15 155"/>
+
+                        <path d="M305 25 Q160 90 305 155"/>
+
+                        <circle cx="28" cy="90" r="6"/>
+
+                        <circle cx="292" cy="90" r="6"/>
+
+                    </g>
+
+                    ${marcador}
+
+                </svg>
+            `;
+
+        }
+
+        return `
+            <svg viewBox="0 0 320 180"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <rect width="320" height="180"
+                      rx="8" fill="#236c9b"/>
+
+                <rect x="25" y="25"
+                      width="270" height="130"
+                      fill="#c58b4b"/>
+
+                <g stroke="white"
+                   stroke-width="2"
+                   fill="none">
+
+                    <rect x="25" y="25"
+                          width="270" height="130"/>
+
+                    <line x1="115" y1="25"
+                          x2="115" y2="155"/>
+
+                    <line x1="205" y1="25"
+                          x2="205" y2="155"/>
+
+                    <line x1="160" y1="10"
+                          x2="160" y2="170"/>
+
+                </g>
+
+                <circle cx="160" cy="10"
+                        r="4" fill="#f1f5f9"/>
+
+                <circle cx="160" cy="170"
+                        r="4" fill="#f1f5f9"/>
+
+                ${marcador}
+
+            </svg>
+        `;
 
     }
 
-    const partidos = partidosDeCancha(canchaSeleccionada);
 
-    selector.hidden = partidos.length < 2;
+    /* =================================================
+       11. RENDERIZAR CANCHAS
+    ================================================= */
 
-    selector.innerHTML = partidos.map(partido => `
-        <option value="${escaparHTML(partido.id)}">
-            ${partido.inicio} ·
-            ${escaparHTML(partido.local)} vs.
-            ${escaparHTML(partido.visitante)}
-        </option>
-    `).join("");
+    function renderizarCanchas() {
 
-    selector.value = partidoSeleccionado || "";
+        const contenido = db.canchas.map(cancha => {
 
-}
+            const partido = partidoCancha(cancha.id);
 
+            const estado = estadoPartido(partido);
 
-/* =====================================================
-   15. CRONÓMETRO DE PARTIDOS
-===================================================== */
+            const seleccionada =
+                cancha.id === canchaSeleccionada;
 
-function actualizarCronometro() {
+            return `
+                <button type="button"
+                        class="court-card ${seleccionada ? "selected" : ""}"
+                        data-court="${escapar(cancha.id)}">
 
-    const partido = obtenerPartido(partidoSeleccionado);
+                    <div class="court-header">
 
-    if (!partido?.inicioReal) {
+                        <div>
+                            <h3>${escapar(cancha.nombre)}</h3>
+                            <p>${escapar(cancha.disciplina)}</p>
+                        </div>
 
-        texto("matchTimer", "00:00");
+                        <span class="court-status ${estado.color}">
+                            ${estado.texto}
+                        </span>
 
-        return;
+                    </div>
+
+                    <div class="court-graphic">
+
+                        ${graficoCancha(
+                            cancha.disciplina,
+                            partido?.estado === "En juego"
+                        )}
+
+                    </div>
+
+                    <div class="court-details">
+
+                        <span>
+                            <i data-lucide="user-round"></i>
+
+                            ${partido
+                                ? escapar(nombreArbitro(partido.id))
+                                : "Sin encuentro"}
+                        </span>
+
+                        <span>
+                            <i data-lucide="clock"></i>
+
+                            ${partido
+                                ? escapar(partido.inicio + " - " + partido.fin)
+                                : "Horario disponible"}
+                        </span>
+
+                        <span>
+                            <i data-lucide="calendar"></i>
+
+                            ${partidosCancha(cancha.id).length}
+                            encuentro(s) en la jornada
+                        </span>
+
+                    </div>
+
+                    <div class="court-footer">
+                        <span>Consultar actividad</span>
+                        <i data-lucide="chevron-right"></i>
+                    </div>
+
+                </button>
+            `;
+
+        }).join("");
+
+        if ($("courtsGrid")) {
+            $("courtsGrid").innerHTML = contenido;
+        }
+
+        if ($("allCourtsGrid")) {
+            $("allCourtsGrid").innerHTML = contenido;
+        }
+
+        iconos();
 
     }
 
-    const inicio = new Date(partido.inicioReal).getTime();
+    document.addEventListener("click", e => {
 
-    const fin = partido.finReal
-        ? new Date(partido.finReal).getTime()
-        : Date.now();
+        const tarjeta = e.target.closest("[data-court]");
 
-    const segundos = Math.max(
-        0,
-        Math.floor((fin - inicio) / 1000)
-    );
+        if (!tarjeta) return;
 
-    const minutos = Math.floor(segundos / 60);
+        canchaSeleccionada = tarjeta.dataset.court;
 
-    const restante = segundos % 60;
+        partidoSeleccionado = null;
 
-    texto(
-        "matchTimer",
-        `${String(minutos).padStart(2, "0")}:${String(restante).padStart(2, "0")}`
-    );
+        cambiarSeccion("dashboard");
 
-}
+        renderizarCanchas();
 
-setInterval(actualizarCronometro, 1000);
-
-$("startMatchBtn").addEventListener("click", () => {
-
-    const partido = obtenerPartido(partidoSeleccionado);
-
-    if (!partido || partido.estado !== "Programado") return;
-
-    const asignaciones = asignacionesPartido(partido.id);
-
-    if (!asignaciones.length) {
-
-        mostrarToast("Primero debes asignar un árbitro.", "error");
-
-        return;
-
-    }
-
-    const arbitroOcupado = asignaciones.some(asignacion => {
-
-        return datos.asignaciones.some(otra => {
-
-            return otra.arbitro === asignacion.arbitro &&
-                otra.partido !== partido.id &&
-                obtenerPartido(otra.partido)?.estado === "En juego";
-
-        });
+        actualizarCanchaSeleccionada();
 
     });
 
-    const canchaOcupada = datos.partidos.some(otro => {
 
-        return otro.id !== partido.id &&
-            otro.cancha === partido.cancha &&
-            otro.estado === "En juego";
+    /* =================================================
+       12. CONTROL DEL ENCUENTRO SELECCIONADO
+    ================================================= */
 
-    });
+    function obtenerPartidoSeleccionado() {
 
-    if (arbitroOcupado || canchaOcupada) {
+        const partido = buscarPartido(partidoSeleccionado);
 
-        mostrarToast(
-            "La cancha o algún árbitro ya está en actividad.",
-            "error"
-        );
+        if (
+            partido &&
+            partido.fecha === fechaSeleccionada &&
+            partido.cancha === canchaSeleccionada
+        ) {
 
-        return;
+            return partido;
 
-    }
+        }
 
-    partido.estado = "En juego";
-    partido.inicioReal = new Date().toISOString();
-    partido.finReal = null;
-
-    registrarNotificacion(
-        `Encuentro iniciado: ${partido.local} vs. ${partido.visitante}`
-    );
-
-    guardarDatos();
-    renderizarTodo();
-
-    mostrarToast("Encuentro iniciado correctamente.");
-
-});
-
-$("finishMatchBtn").addEventListener("click", () => {
-
-    const partido = obtenerPartido(partidoSeleccionado);
-
-    if (!partido || partido.estado !== "En juego") return;
-
-    prepararResultado(partido.id);
-
-});
-
-
-/* =====================================================
-   16. REGISTRO DE ÁRBITROS
-===================================================== */
-
-let arbitroEnEdicion = null;
-
-$("addRefereeBtn").addEventListener("click", () => {
-
-    arbitroEnEdicion = null;
-
-    $("refereeForm").reset();
-
-    $("refereeModal").querySelector("h2").textContent =
-        "Registrar árbitro";
-
-    abrirModal("refereeModal");
-
-});
-
-$("refereeForm").addEventListener("submit", evento => {
-
-    evento.preventDefault();
-
-    const formulario = new FormData(evento.target);
-
-    const registro = {
-
-        id: arbitroEnEdicion || generarID("ARB"),
-
-        nombre: formulario.get("nombre").trim(),
-
-        disciplina: formulario.get("disciplina"),
-
-        telefono: formulario.get("telefono").trim(),
-
-        correo: formulario.get("correo").trim(),
-
-        estado: formulario.get("estado"),
-
-        disponibilidad: formulario.getAll("disponibilidad")
-
-    };
-
-    if (!registro.nombre) {
-
-        mostrarToast("Escribe el nombre del árbitro.", "error");
-
-        return;
+        return partidoCancha(canchaSeleccionada);
 
     }
 
-    if (!registro.disponibilidad.length) {
+    function actualizarCanchaSeleccionada() {
 
-        mostrarToast(
-            "Selecciona al menos una jornada.",
-            "warning"
+        const cancha = buscarCancha(canchaSeleccionada);
+
+        const partido = obtenerPartidoSeleccionado();
+
+        const estado = estadoPartido(partido);
+
+        texto("selectedCourt", cancha?.nombre || "Seleccionar cancha");
+
+        const etiqueta = $("selectedStatus");
+
+        if (etiqueta) {
+
+            etiqueta.className = "court-status " + estado.color;
+
+            etiqueta.textContent = estado.texto;
+
+        }
+
+        texto("teamLocal", partido?.local || "—");
+        texto("teamVisitante", partido?.visitante || "—");
+
+        texto("scoreLocal", partido?.marcadorLocal ?? 0);
+        texto("scoreVisitante", partido?.marcadorVisitante ?? 0);
+
+        texto(
+            "selectedReferee",
+            partido ? nombreArbitro(partido.id) : "—"
         );
 
-        return;
+        texto("selectedCategory", partido?.categoria || "—");
 
-    }
-
-    if (arbitroEnEdicion) {
-
-        const asignaciones = datos.asignaciones.filter(
-            a => a.arbitro === arbitroEnEdicion
+        texto(
+            "selectedSchedule",
+            partido
+                ? partido.inicio + " - " + partido.fin
+                : "—"
         );
 
-        const incompatible = asignaciones.some(a => {
+        texto("selectedDate", formatoFecha(fechaSeleccionada));
 
-            const partido = obtenerPartido(a.partido);
+        const botones = {
 
-            return partido &&
-                partido.estado !== "Finalizado" &&
-                (
-                    partido.disciplina !== registro.disciplina ||
-                    !registro.disponibilidad.includes(partido.fecha)
-                );
+            assignRefereeBtn:
+                !partido || partido.estado !== "Programado",
+
+            startMatchBtn:
+                !partido ||
+                partido.estado !== "Programado" ||
+                !arbitroPrincipal(partido.id),
+
+            finishMatchBtn:
+                !partido || partido.estado !== "En juego",
+
+            reportIncidentBtn:
+                !cancha
+
+        };
+
+        Object.entries(botones).forEach(([id, desactivar]) => {
+
+            if ($(id)) {
+                $(id).disabled = desactivar;
+            }
 
         });
 
-        if (incompatible) {
+        renderizarSelectorPartidos();
 
-            mostrarToast(
-                "El cambio afecta asignaciones pendientes.",
+        actualizarCronometro();
+
+    }
+
+    function renderizarSelectorPartidos() {
+
+        let selector = $("courtMatchSelector");
+
+        if (!selector) {
+
+            selector = document.createElement("select");
+
+            selector.id = "courtMatchSelector";
+
+            selector.setAttribute(
+                "aria-label",
+                "Seleccionar encuentro de la cancha"
+            );
+
+            const marcador = document.querySelector(".match-score");
+
+            marcador?.before(selector);
+
+            selector.style.marginBottom = "15px";
+
+            selector.addEventListener("change", () => {
+
+                partidoSeleccionado = selector.value;
+
+                actualizarCanchaSeleccionada();
+
+            });
+
+        }
+
+        const partidos = partidosCancha(canchaSeleccionada);
+
+        selector.hidden = partidos.length <= 1;
+
+        selector.innerHTML = partidos.map(p => `
+
+            <option value="${escapar(p.id)}">
+                ${escapar(p.inicio + " | " + p.local + " vs " + p.visitante)}
+            </option>
+
+        `).join("");
+
+        const partido = obtenerPartidoSeleccionado();
+
+        if (partido) {
+            selector.value = partido.id;
+        }
+
+    }
+
+
+    /* =================================================
+       13. CRONÓMETRO DEPORTIVO
+    ================================================= */
+
+    function segundosPartido(partido) {
+
+        if (!partido) return 0;
+
+        const acumulado = Number(partido.segundos || 0);
+
+        if (
+            partido.estado === "En juego" &&
+            partido.inicioReal
+        ) {
+
+            return acumulado + Math.max(
+                0,
+                Math.floor(
+                    (Date.now() - partido.inicioReal) / 1000
+                )
+            );
+
+        }
+
+        return acumulado;
+
+    }
+
+    function actualizarCronometro() {
+
+        const partido = obtenerPartidoSeleccionado();
+
+        const segundos = segundosPartido(partido);
+
+        const minutos = Math.floor(segundos / 60);
+
+        const restantes = segundos % 60;
+
+        texto(
+            "matchTimer",
+            String(minutos).padStart(2, "0") +
+            ":" +
+            String(restantes).padStart(2, "0")
+        );
+
+    }
+
+    setInterval(actualizarCronometro, 1000);
+
+    evento("startMatchBtn", "click", () => {
+
+        const partido = obtenerPartidoSeleccionado();
+
+        if (!partido || partido.estado !== "Programado") {
+            return;
+        }
+
+        if (!arbitroPrincipal(partido.id)) {
+
+            notificar(
+                "Primero debes asignar un árbitro principal.",
                 "error"
             );
 
@@ -1418,854 +1276,1055 @@ $("refereeForm").addEventListener("submit", evento => {
 
         }
 
-        const indice = datos.arbitros.findIndex(
-            arbitro => arbitro.id === arbitroEnEdicion
+        const canchaOcupada = db.partidos.some(p =>
+            p.id !== partido.id &&
+            p.cancha === partido.cancha &&
+            p.estado === "En juego"
         );
 
-        datos.arbitros[indice] = registro;
+        if (canchaOcupada) {
 
-    } else {
+            notificar(
+                "Esta cancha ya tiene un encuentro activo.",
+                "error"
+            );
 
-        datos.arbitros.push(registro);
+            return;
 
-    }
+        }
 
-    registrarNotificacion(
-        `Registro arbitral actualizado: ${registro.nombre}`
-    );
+        const arbitros = asignacionesPartido(partido.id)
+            .filter(a => a.confirmacion === "Confirmado");
 
-    guardarDatos();
+        const arbitroOcupado = arbitros.some(a =>
+            db.asignaciones.some(otra =>
+                otra.partido !== partido.id &&
+                otra.arbitro === a.arbitro &&
+                otra.confirmacion === "Confirmado" &&
+                buscarPartido(otra.partido)?.estado === "En juego"
+            )
+        );
 
-    evento.target.reset();
+        if (arbitroOcupado) {
 
-    cerrarModal("refereeModal");
+            notificar(
+                "Un árbitro asignado está atendiendo otro encuentro.",
+                "error"
+            );
 
-    arbitroEnEdicion = null;
+            return;
 
-    renderizarTodo();
+        }
 
-    mostrarToast("Árbitro guardado correctamente.");
+        partido.estado = "En juego";
+        partido.inicioReal = Date.now();
 
-});
-
-function renderArbitros() {
-
-    const busqueda = $("searchReferee").value.toLowerCase();
-
-    const disciplina = $("filterSport").value;
-
-    const estado = $("filterStatus").value;
-
-    const arbitros = datos.arbitros.filter(arbitro => {
-
-        return arbitro.nombre.toLowerCase().includes(busqueda) &&
-            (!disciplina || arbitro.disciplina === disciplina) &&
-            (!estado || estadoArbitro(arbitro) === estado);
+        guardarYActualizar("Encuentro iniciado correctamente.");
 
     });
 
-    $("refereesTable").innerHTML = arbitros.length
+    evento("finishMatchBtn", "click", () => {
 
-        ? arbitros.map(arbitro => {
+        const partido = obtenerPartidoSeleccionado();
 
-            const total = datos.asignaciones.filter(
-                a => a.arbitro === arbitro.id
+        if (!partido || partido.estado !== "En juego") {
+            return;
+        }
+
+        abrirModal("resultModal");
+
+        $("resultMatch").value = partido.id;
+
+        $("resultForm").elements.local.value =
+            partido.marcadorLocal;
+
+        $("resultForm").elements.visitante.value =
+            partido.marcadorVisitante;
+
+    });
+
+
+    /* =================================================
+       14. VENTANAS MODALES
+    ================================================= */
+
+    function abrirModal(id) {
+
+        const modal = $(id);
+
+        if (!modal) return;
+
+        actualizarSelectores();
+
+        if (!modal.open) {
+            modal.showModal();
+        }
+
+        iconos();
+
+    }
+
+    function cerrarModal(id) {
+
+        const modal = $(id);
+
+        if (modal?.open) {
+            modal.close();
+        }
+
+    }
+
+    $$("[data-close]").forEach(boton => {
+
+        boton.addEventListener("click", () => {
+
+            cerrarModal(boton.dataset.close);
+
+        });
+
+    });
+
+    const botonesModal = {
+
+        addRefereeBtn: "refereeModal",
+        addCourtBtn: "courtModal",
+        addMatchBtn: "matchModal",
+        nuevaAsignacionBtn: "assignmentModal",
+        createAssignmentBtn: "assignmentModal",
+        addResultBtn: "resultModal",
+        addIncidentBtn: "incidentModal",
+        notificationBtn: "notificationsModal"
+
+    };
+
+    Object.entries(botonesModal).forEach(([boton, modal]) => {
+
+        evento(boton, "click", () => {
+
+            $(modal)?.querySelector("form")?.reset();
+
+            if (modal === "assignmentModal") {
+
+                $("assignmentAlert").hidden = true;
+
+            }
+
+            abrirModal(modal);
+
+            if (modal === "matchModal") {
+
+                $("matchForm").elements.fecha.value =
+                    fechaSeleccionada;
+
+            }
+
+        });
+
+    });
+
+    evento("assignRefereeBtn", "click", () => {
+
+        const partido = obtenerPartidoSeleccionado();
+
+        if (!partido) return;
+
+        $("assignmentForm").reset();
+
+        $("assignmentAlert").hidden = true;
+
+        abrirModal("assignmentModal");
+
+        $("assignmentMatch").value = partido.id;
+
+        actualizarArbitrosAsignacion();
+
+    });
+
+    evento("reportIncidentBtn", "click", () => {
+
+        $("incidentForm").reset();
+
+        abrirModal("incidentModal");
+
+        $("incidentCourt").value = canchaSeleccionada;
+
+    });
+
+
+    /* =================================================
+       15. SELECTORES DINÁMICOS
+    ================================================= */
+
+    function llenarSelect(id, opciones, mensaje) {
+
+        const select = $(id);
+
+        if (!select) return;
+
+        const anterior = select.value;
+
+        select.innerHTML = `
+            <option value="">${escapar(mensaje)}</option>
+        ` + opciones.map(opcion => `
+
+            <option value="${escapar(opcion.id)}">
+                ${escapar(opcion.nombre)}
+            </option>
+
+        `).join("");
+
+        if (opciones.some(o => o.id === anterior)) {
+
+            select.value = anterior;
+
+        }
+
+    }
+
+    function actualizarCanchasFormulario() {
+
+        const disciplina =
+            $("matchForm")?.elements.disciplina.value;
+
+        llenarSelect(
+            "matchCourt",
+            db.canchas
+                .filter(c => c.disciplina === disciplina)
+                .map(c => ({
+                    id: c.id,
+                    nombre: c.nombre
+                })),
+            "Seleccionar cancha"
+        );
+
+    }
+
+    function actualizarArbitrosAsignacion() {
+
+        const partido = buscarPartido(
+            $("assignmentMatch")?.value
+        );
+
+        const arbitros = db.arbitros.filter(a => {
+
+            if (!partido) return true;
+
+            return a.disciplina === partido.disciplina &&
+                a.disponibilidad.includes(partido.fecha) &&
+                a.estado !== "Pendiente";
+
+        });
+
+        llenarSelect(
+            "assignmentReferee",
+            arbitros.map(a => ({
+                id: a.id,
+                nombre: a.nombre + " | " + a.disciplina
+            })),
+            "Seleccionar árbitro"
+        );
+
+    }
+
+    function actualizarSelectores() {
+
+        actualizarCanchasFormulario();
+
+        llenarSelect(
+            "incidentCourt",
+            db.canchas.map(c => ({
+                id: c.id,
+                nombre: c.nombre + " | " + c.disciplina
+            })),
+            "Seleccionar cancha"
+        );
+
+        const partidos = db.partidos.map(p => ({
+            id: p.id,
+            nombre:
+                p.fecha + " | " +
+                p.inicio + " | " +
+                p.local + " vs " + p.visitante
+        }));
+
+        llenarSelect(
+            "assignmentMatch",
+            partidos.filter(p =>
+                buscarPartido(p.id)?.estado === "Programado"
+            ),
+            "Seleccionar partido"
+        );
+
+        llenarSelect(
+            "resultMatch",
+            partidos.filter(p =>
+                buscarPartido(p.id)?.estado !== "Programado"
+            ),
+            "Seleccionar encuentro"
+        );
+
+        actualizarArbitrosAsignacion();
+
+    }
+
+    $("matchForm")?.elements.disciplina.addEventListener(
+        "change",
+        actualizarCanchasFormulario
+    );
+
+    evento(
+        "assignmentMatch",
+        "change",
+        actualizarArbitrosAsignacion
+    );
+
+
+    /* =================================================
+       16. REGISTRO DE ÁRBITROS
+    ================================================= */
+
+    evento("refereeForm", "submit", e => {
+
+        e.preventDefault();
+
+        const formulario = e.target;
+
+        const datos = new FormData(formulario);
+
+        const nombre = String(datos.get("nombre")).trim();
+
+        const disponibilidad = datos.getAll("disponibilidad");
+
+        if (!nombre) {
+
+            notificar("Escribe el nombre del árbitro.", "error");
+
+            return;
+
+        }
+
+        if (!disponibilidad.length) {
+
+            notificar(
+                "Selecciona al menos una jornada disponible.",
+                "warning"
+            );
+
+            return;
+
+        }
+
+        db.arbitros.push({
+
+            id: uid("ARB"),
+
+            nombre,
+
+            disciplina: datos.get("disciplina"),
+
+            telefono: datos.get("telefono"),
+
+            correo: datos.get("correo"),
+
+            estado: datos.get("estado"),
+
+            disponibilidad
+
+        });
+
+        formulario.reset();
+
+        cerrarModal("refereeModal");
+
+        guardarYActualizar("Árbitro registrado correctamente.");
+
+    });
+
+
+    /* =================================================
+       17. REGISTRO DE CANCHAS
+    ================================================= */
+
+    evento("courtForm", "submit", e => {
+
+        e.preventDefault();
+
+        const datos = new FormData(e.target);
+
+        const nombre = String(datos.get("nombre")).trim();
+
+        if (!nombre) return;
+
+        const duplicada = db.canchas.some(c =>
+            c.nombre.toLowerCase() === nombre.toLowerCase()
+        );
+
+        if (duplicada) {
+
+            notificar("Esta cancha ya está registrada.", "error");
+
+            return;
+
+        }
+
+        db.canchas.push({
+
+            id: uid("C"),
+
+            nombre,
+
+            disciplina: datos.get("disciplina"),
+
+            ubicacion: datos.get("ubicacion")
+
+        });
+
+        e.target.reset();
+
+        cerrarModal("courtModal");
+
+        guardarYActualizar("Cancha registrada correctamente.");
+
+    });
+
+
+    /* =================================================
+       18. PROGRAMACIÓN DE ENCUENTROS
+    ================================================= */
+
+    function horariosCoinciden(a, b) {
+
+        return a.fecha === b.fecha &&
+            a.inicio < b.fin &&
+            a.fin > b.inicio;
+
+    }
+
+    evento("matchForm", "submit", e => {
+
+        e.preventDefault();
+
+        const datos = Object.fromEntries(
+            new FormData(e.target)
+        );
+
+        if (!JORNADAS.includes(datos.fecha)) {
+
+            notificar(
+                "Selecciona una fecha oficial del torneo.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        if (datos.inicio >= datos.fin) {
+
+            notificar(
+                "La hora final debe ser posterior a la inicial.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        const cancha = buscarCancha(datos.cancha);
+
+        if (!cancha || cancha.disciplina !== datos.disciplina) {
+
+            notificar(
+                "Selecciona una cancha de la disciplina correcta.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        datos.local = datos.local.trim();
+        datos.visitante = datos.visitante.trim();
+
+        if (
+            !datos.local ||
+            !datos.visitante ||
+            datos.local.toLowerCase() === datos.visitante.toLowerCase()
+        ) {
+
+            notificar(
+                "Registra dos equipos diferentes.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        const conflicto = db.partidos.some(p =>
+            p.cancha === datos.cancha &&
+            horariosCoinciden(p, datos)
+        );
+
+        if (conflicto) {
+
+            notificar(
+                "La cancha ya está reservada en ese horario.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        db.partidos.push({
+
+            ...datos,
+
+            id: uid("P"),
+
+            estado: "Programado",
+
+            marcadorLocal: 0,
+
+            marcadorVisitante: 0,
+
+            inicioReal: null,
+
+            segundos: 0
+
+        });
+
+        e.target.reset();
+
+        cerrarModal("matchModal");
+
+        guardarYActualizar("Encuentro programado correctamente.");
+
+    });
+
+
+    /* =================================================
+       19. ASIGNACIONES ARBITRALES
+    ================================================= */
+
+    function errorAsignacion(mensaje) {
+
+        const alerta = $("assignmentAlert");
+
+        if (alerta) {
+
+            alerta.hidden = false;
+
+            alerta.textContent = mensaje;
+
+        }
+
+        notificar(mensaje, "error");
+
+    }
+
+    evento("assignmentForm", "submit", e => {
+
+        e.preventDefault();
+
+        $("assignmentAlert").hidden = true;
+
+        const datos = Object.fromEntries(
+            new FormData(e.target)
+        );
+
+        const partido = buscarPartido(datos.partido);
+
+        const arbitro = buscarArbitro(datos.arbitro);
+
+        if (!partido || !arbitro) {
+
+            errorAsignacion(
+                "Selecciona un partido y un árbitro."
+            );
+
+            return;
+
+        }
+
+        if (partido.estado !== "Programado") {
+
+            errorAsignacion(
+                "El encuentro ya no admite nuevas asignaciones."
+            );
+
+            return;
+
+        }
+
+        if (arbitro.disciplina !== partido.disciplina) {
+
+            errorAsignacion(
+                "La disciplina del árbitro no coincide."
+            );
+
+            return;
+
+        }
+
+        if (
+            arbitro.estado === "Pendiente" ||
+            !arbitro.disponibilidad.includes(partido.fecha)
+        ) {
+
+            errorAsignacion(
+                "El árbitro no está disponible para esa jornada."
+            );
+
+            return;
+
+        }
+
+        const duplicada = db.asignaciones.some(a =>
+            a.partido === partido.id &&
+            a.arbitro === arbitro.id
+        );
+
+        if (duplicada) {
+
+            errorAsignacion(
+                "Este árbitro ya está asignado al encuentro."
+            );
+
+            return;
+
+        }
+
+        const conflicto = db.asignaciones.some(a => {
+
+            if (a.arbitro !== arbitro.id) return false;
+
+            const otro = buscarPartido(a.partido);
+
+            return otro && horariosCoinciden(otro, partido);
+
+        });
+
+        if (conflicto) {
+
+            errorAsignacion(
+                "El árbitro tiene otro encuentro en ese horario."
+            );
+
+            return;
+
+        }
+
+        if (
+            datos.funcion === "Árbitro principal" &&
+            arbitroPrincipal(partido.id)
+        ) {
+
+            errorAsignacion(
+                "Este encuentro ya tiene un árbitro principal."
+            );
+
+            return;
+
+        }
+
+        db.asignaciones.push({
+
+            ...datos,
+
+            id: uid("AS"),
+
+            confirmacion: "Confirmado"
+
+        });
+
+        e.target.reset();
+
+        cerrarModal("assignmentModal");
+
+        guardarYActualizar("Asignación arbitral registrada.");
+
+    });
+
+
+    /* =================================================
+       20. REGISTRO DE RESULTADOS
+    ================================================= */
+
+    evento("resultForm", "submit", e => {
+
+        e.preventDefault();
+
+        const datos = Object.fromEntries(
+            new FormData(e.target)
+        );
+
+        const partido = buscarPartido(datos.partido);
+
+        if (!partido || partido.estado === "Programado") {
+
+            notificar(
+                "Selecciona un encuentro iniciado o finalizado.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        const local = Number(datos.local);
+
+        const visitante = Number(datos.visitante);
+
+        if (
+            !Number.isInteger(local) ||
+            !Number.isInteger(visitante) ||
+            local < 0 ||
+            visitante < 0
+        ) {
+
+            notificar("El marcador no es válido.", "error");
+
+            return;
+
+        }
+
+        partido.segundos = segundosPartido(partido);
+
+        partido.inicioReal = null;
+
+        partido.marcadorLocal = local;
+
+        partido.marcadorVisitante = visitante;
+
+        partido.observaciones = datos.observaciones;
+
+        partido.estado = "Finalizado";
+
+        e.target.reset();
+
+        cerrarModal("resultModal");
+
+        guardarYActualizar("Resultado guardado. Encuentro finalizado.");
+
+    });
+
+
+    /* =================================================
+       21. REGISTRO DE INCIDENCIAS
+    ================================================= */
+
+    evento("incidentForm", "submit", e => {
+
+        e.preventDefault();
+
+        const datos = Object.fromEntries(
+            new FormData(e.target)
+        );
+
+        if (!buscarCancha(datos.cancha)) return;
+
+        if (!datos.descripcion.trim()) {
+
+            notificar(
+                "Escribe la descripción de la incidencia.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        db.incidencias.push({
+
+            ...datos,
+
+            id: uid("INC"),
+
+            fecha: fechaSeleccionada,
+
+            registro: new Date().toISOString(),
+
+            estado: "Pendiente"
+
+        });
+
+        e.target.reset();
+
+        cerrarModal("incidentModal");
+
+        guardarYActualizar("Incidencia registrada correctamente.");
+
+    });
+
+
+    /* =================================================
+       22. TABLA DE ÁRBITROS
+    ================================================= */
+
+    function botonAccion(accion, id, icono, titulo) {
+
+        return `
+            <button type="button"
+                    class="icon-button"
+                    data-action="${escapar(accion)}"
+                    data-id="${escapar(id)}"
+                    title="${escapar(titulo)}"
+                    aria-label="${escapar(titulo)}">
+
+                <i data-lucide="${escapar(icono)}"></i>
+
+            </button>
+        `;
+
+    }
+
+    function renderizarArbitros() {
+
+        const tabla = $("refereesTable");
+
+        if (!tabla) return;
+
+        const busqueda = (
+            $("searchReferee")?.value || ""
+        ).toLowerCase();
+
+        const disciplina = $("filterSport")?.value || "";
+
+        const estado = $("filterStatus")?.value || "";
+
+        const arbitros = db.arbitros.filter(a =>
+
+            a.nombre.toLowerCase().includes(busqueda) &&
+
+            (!disciplina || a.disciplina === disciplina) &&
+
+            (!estado || estadoArbitro(a) === estado)
+
+        );
+
+        tabla.innerHTML = arbitros.map(a => {
+
+            const actual = estadoArbitro(a);
+
+            const color =
+                actual === "En cancha" ? "green" :
+                actual === "Pendiente" ? "orange" : "blue";
+
+            const cantidad = db.asignaciones.filter(
+                asignacion => asignacion.arbitro === a.id
             ).length;
-
-            const situacion = estadoArbitro(arbitro);
-
-            const color = situacion === "Disponible"
-                ? "green"
-                : situacion === "En cancha"
-                    ? "blue"
-                    : "orange";
 
             return `
                 <tr>
 
-                    <td>${escaparHTML(arbitro.id.slice(0, 12))}</td>
+                    <td>${escapar(a.id)}</td>
 
-                    <td>
-                        <strong>${escaparHTML(arbitro.nombre)}</strong>
-                    </td>
+                    <td><strong>${escapar(a.nombre)}</strong></td>
 
-                    <td>${escaparHTML(arbitro.disciplina)}</td>
+                    <td>${escapar(a.disciplina)}</td>
 
-                    <td>${escaparHTML(arbitro.telefono || "—")}</td>
+                    <td>${escapar(a.telefono || "—")}</td>
 
-                    <td>${total}</td>
+                    <td>${cantidad}</td>
 
-                    <td>
-                        <span class="court-status ${color}">
-                            ${escaparHTML(situacion)}
-                        </span>
-                    </td>
+                    <td>${etiquetaEstado(actual, color)}</td>
 
                     <td>
 
-                        <button class="icon-button"
-                            data-action="editar-arbitro"
-                            data-id="${escaparHTML(arbitro.id)}"
-                            title="Editar">
+                        ${botonAccion(
+                            "cambiar-arbitro",
+                            a.id,
+                            "refresh-cw",
+                            "Cambiar disponibilidad"
+                        )}
 
-                            <i data-lucide="pencil"></i>
-
-                        </button>
-
-                        <button class="icon-button"
-                            data-action="eliminar-arbitro"
-                            data-id="${escaparHTML(arbitro.id)}"
-                            title="Eliminar">
-
-                            <i data-lucide="trash-2"></i>
-
-                        </button>
+                        ${botonAccion(
+                            "eliminar-arbitro",
+                            a.id,
+                            "trash-2",
+                            "Eliminar árbitro"
+                        )}
 
                     </td>
 
                 </tr>
             `;
 
-        }).join("")
-
-        : filaVacia(7, "No se encontraron árbitros.");
-
-}
-
-function editarArbitro(id) {
-
-    const arbitro = obtenerArbitro(id);
-
-    if (!arbitro) return;
-
-    arbitroEnEdicion = id;
-
-    const formulario = $("refereeForm");
-
-    formulario.reset();
-
-    ["nombre", "disciplina", "telefono", "correo", "estado"]
-        .forEach(campo => {
-
-            formulario.elements[campo].value = arbitro[campo];
-
-        });
-
-    formulario.querySelectorAll(
-        'input[name="disponibilidad"]'
-    ).forEach(input => {
-
-        input.checked = arbitro.disponibilidad.includes(input.value);
-
-    });
-
-    $("refereeModal").querySelector("h2").textContent =
-        "Editar árbitro";
-
-    abrirModal("refereeModal");
-
-}
-
-function eliminarArbitro(id) {
-
-    if (datos.asignaciones.some(a => a.arbitro === id)) {
-
-        mostrarToast(
-            "El árbitro tiene asignaciones registradas.",
-            "error"
+        }).join("") || tablaVacia(
+            7,
+            "No se encontraron árbitros."
         );
 
-        return;
+        iconos();
 
     }
 
-    if (!confirm("¿Deseas eliminar este árbitro?")) return;
+    evento("searchReferee", "input", renderizarArbitros);
 
-    datos.arbitros = datos.arbitros.filter(a => a.id !== id);
+    evento("filterSport", "change", renderizarArbitros);
 
-    guardarDatos();
-    renderizarTodo();
-
-    mostrarToast("Árbitro eliminado.");
-
-}
-
-["searchReferee", "filterSport", "filterStatus"]
-    .forEach(id => {
-
-        $(id).addEventListener("input", () => {
-
-            renderArbitros();
-            actualizarIconos();
-
-        });
-
-    });
+    evento("filterStatus", "change", renderizarArbitros);
 
 
-/* =====================================================
-   17. REGISTRO DE CANCHAS
-===================================================== */
+    /* =================================================
+       23. AGENDA DEPORTIVA
+    ================================================= */
 
-$("addCourtBtn").addEventListener("click", () => {
+    function renderizarAgenda() {
 
-    $("courtForm").reset();
+        const tabla = $("agendaTable");
 
-    abrirModal("courtModal");
+        if (!tabla) return;
 
-});
+        const fecha = $("agendaDate")?.value || "";
 
-$("courtForm").addEventListener("submit", evento => {
+        const deporte = $("agendaSport")?.value || "";
 
-    evento.preventDefault();
+        const partidos = db.partidos.filter(p =>
 
-    const formulario = new FormData(evento.target);
+            (!fecha || p.fecha === fecha) &&
 
-    const nombre = formulario.get("nombre").trim();
+            (!deporte || p.disciplina === deporte)
 
-    if (!nombre) {
-
-        mostrarToast("Escribe el nombre de la cancha.", "error");
-
-        return;
-
-    }
-
-    if (datos.canchas.some(c =>
-
-        c.nombre.toLowerCase() === nombre.toLowerCase()
-
-    )) {
-
-        mostrarToast("La cancha ya está registrada.", "error");
-
-        return;
-
-    }
-
-    datos.canchas.push({
-
-        id: generarID("CAN"),
-
-        nombre,
-
-        disciplina: formulario.get("disciplina"),
-
-        ubicacion: formulario.get("ubicacion").trim()
-
-    });
-
-    registrarNotificacion(`Nueva cancha: ${nombre}`);
-
-    guardarDatos();
-
-    cerrarModal("courtModal");
-
-    renderizarTodo();
-
-    mostrarToast("Cancha registrada correctamente.");
-
-});
-
-
-/* =====================================================
-   18. SELECTORES DINÁMICOS
-===================================================== */
-
-function llenarSelector(id, opciones, placeholder) {
-
-    const selector = $(id);
-
-    if (!selector) return;
-
-    const anterior = selector.value;
-
-    selector.replaceChildren();
-
-    selector.add(new Option(placeholder, ""));
-
-    opciones.forEach(opcion => {
-
-        selector.add(
-            new Option(opcion.texto, opcion.valor)
+        ).sort((a, b) =>
+            (a.fecha + a.inicio).localeCompare(b.fecha + b.inicio)
         );
 
-    });
+        tabla.innerHTML = partidos.map(p => {
 
-    if (opciones.some(opcion => opcion.valor === anterior)) {
+            const estado = estadoPartido(p);
 
-        selector.value = anterior;
+            return `
+                <tr>
+
+                    <td>${escapar(p.fecha)}</td>
+
+                    <td>${escapar(p.inicio)}</td>
+
+                    <td>${escapar(p.fin)}</td>
+
+                    <td>${escapar(p.disciplina)}</td>
+
+                    <td>${escapar(p.categoria)}</td>
+
+                    <td>
+                        <strong>
+                            ${escapar(p.local)} vs
+                            ${escapar(p.visitante)}
+                        </strong>
+                    </td>
+
+                    <td>
+                        ${escapar(buscarCancha(p.cancha)?.nombre || "—")}
+                    </td>
+
+                    <td>${escapar(nombreArbitro(p.id))}</td>
+
+                    <td>${etiquetaEstado(estado.texto, estado.color)}</td>
+
+                    <td>
+
+                        ${botonAccion(
+                            "ver-partido",
+                            p.id,
+                            "eye",
+                            "Consultar encuentro"
+                        )}
+
+                        ${p.estado === "Programado"
+                            ? botonAccion(
+                                "eliminar-partido",
+                                p.id,
+                                "trash-2",
+                                "Eliminar encuentro"
+                            )
+                            : ""}
+
+                    </td>
+
+                </tr>
+            `;
+
+        }).join("") || tablaVacia(
+            10,
+            "No hay encuentros programados."
+        );
+
+        iconos();
 
     }
 
-}
+    evento("agendaDate", "change", renderizarAgenda);
 
-function actualizarSelectores() {
+    evento("agendaSport", "change", renderizarAgenda);
 
-    const disciplina = $("matchForm").elements.disciplina.value;
 
-    llenarSelector(
-        "matchCourt",
-        datos.canchas
-            .filter(c => c.disciplina === disciplina)
-            .map(c => ({
-                valor: c.id,
-                texto: `${c.nombre} · ${c.disciplina}`
-            })),
-        "Seleccionar cancha"
-    );
+    /* =================================================
+       24. PRÓXIMOS ENCUENTROS
+    ================================================= */
 
-    llenarSelector(
-        "incidentCourt",
-        datos.canchas.map(c => ({
-            valor: c.id,
-            texto: c.nombre
-        })),
-        "Seleccionar cancha"
-    );
+    function renderizarProximos() {
 
-    llenarSelector(
-        "assignmentMatch",
-        datos.partidos
+        const tabla = $("upcomingMatches");
+
+        if (!tabla) return;
+
+        tabla.innerHTML = partidosJornada()
             .filter(p => p.estado !== "Finalizado")
-            .map(p => ({
-                valor: p.id,
-                texto: `${formatoFecha(p.fecha)} | ${p.inicio} | ${p.local} vs. ${p.visitante}`
-            })),
-        "Seleccionar partido"
-    );
+            .map(p => {
 
-    llenarSelector(
-        "resultMatch",
-        datos.partidos.map(p => ({
-            valor: p.id,
-            texto: `${formatoFecha(p.fecha)} | ${p.local} vs. ${p.visitante}`
-        })),
-        "Seleccionar encuentro"
-    );
+                const estado = estadoPartido(p);
 
-    actualizarSelectorArbitros();
+                return `
+                    <tr>
 
-}
+                        <td>${escapar(p.inicio)}</td>
 
-function actualizarSelectorArbitros() {
+                        <td>${escapar(p.disciplina)}</td>
 
-    const partido = obtenerPartido($("assignmentMatch").value);
+                        <td>
+                            ${escapar(p.local)} vs
+                            ${escapar(p.visitante)}
+                        </td>
 
-    const arbitros = datos.arbitros.filter(arbitro => {
+                        <td>
+                            ${escapar(buscarCancha(p.cancha)?.nombre || "—")}
+                        </td>
 
-        if (!partido) return false;
+                        <td>${escapar(nombreArbitro(p.id))}</td>
 
-        return arbitro.disciplina === partido.disciplina &&
-            arbitro.disponibilidad.includes(partido.fecha) &&
-            arbitro.estado !== "Pendiente";
+                        <td>
+                            ${etiquetaEstado(estado.texto, estado.color)}
+                        </td>
 
-    });
+                    </tr>
+                `;
 
-    llenarSelector(
-        "assignmentReferee",
-        arbitros.map(a => ({
-            valor: a.id,
-            texto: a.nombre
-        })),
-        "Seleccionar árbitro"
-    );
-
-}
-
-$("assignmentMatch").addEventListener(
-    "change",
-    actualizarSelectorArbitros
-);
-
-$("matchForm").elements.disciplina.addEventListener(
-    "change",
-    actualizarSelectores
-);
-
-
-/* =====================================================
-   19. REGISTRO DE ENCUENTROS
-===================================================== */
-
-$("addMatchBtn").addEventListener("click", () => {
-
-    $("matchForm").reset();
-
-    $("matchForm").elements.fecha.value =
-        $("agendaDate").value || fechaSeleccionada;
-
-    actualizarSelectores();
-
-    abrirModal("matchModal");
-
-});
-
-$("matchForm").addEventListener("submit", evento => {
-
-    evento.preventDefault();
-
-    const formulario = new FormData(evento.target);
-
-    const partido = {
-
-        id: generarID("PAR"),
-
-        disciplina: formulario.get("disciplina"),
-
-        categoria: formulario.get("categoria"),
-
-        local: formulario.get("local").trim(),
-
-        visitante: formulario.get("visitante").trim(),
-
-        cancha: formulario.get("cancha"),
-
-        fecha: formulario.get("fecha"),
-
-        inicio: formulario.get("inicio"),
-
-        fin: formulario.get("fin"),
-
-        estado: "Programado",
-
-        marcadorLocal: 0,
-
-        marcadorVisitante: 0,
-
-        inicioReal: null,
-
-        finReal: null
-
-    };
-
-    if (
-        !partido.local ||
-        !partido.visitante ||
-        partido.local.toLowerCase() === partido.visitante.toLowerCase()
-    ) {
-
-        mostrarToast("Registra dos equipos diferentes.", "error");
-
-        return;
-
-    }
-
-    if (partido.fin <= partido.inicio) {
-
-        mostrarToast(
-            "La hora final debe ser posterior al inicio.",
-            "error"
-        );
-
-        return;
-
-    }
-
-    const cancha = obtenerCancha(partido.cancha);
-
-    if (!cancha || cancha.disciplina !== partido.disciplina) {
-
-        mostrarToast("La cancha no corresponde a la disciplina.", "error");
-
-        return;
-
-    }
-
-    if (!DIAS.includes(partido.fecha)) {
-
-        mostrarToast("Selecciona una fecha del torneo.", "error");
-
-        return;
-
-    }
-
-    const conflicto = datos.partidos.some(otro => {
-
-        return otro.cancha === partido.cancha &&
-            otro.fecha === partido.fecha &&
-            horariosCruzan(
-                otro.inicio,
-                otro.fin,
-                partido.inicio,
-                partido.fin
+            }).join("") || tablaVacia(
+                6,
+                "No hay encuentros pendientes para esta jornada."
             );
 
-    });
-
-    if (conflicto) {
-
-        mostrarToast(
-            "La cancha ya tiene un partido en ese horario.",
-            "error"
-        );
-
-        return;
-
     }
 
-    datos.partidos.push(partido);
 
-    registrarNotificacion(
-        `Nuevo encuentro: ${partido.local} vs. ${partido.visitante}`
-    );
+    /* =================================================
+       25. TABLA DE ASIGNACIONES
+    ================================================= */
 
-    guardarDatos();
+    function renderizarAsignaciones() {
 
-    cerrarModal("matchModal");
+        const tabla = $("assignmentsTable");
 
-    renderizarTodo();
+        if (!tabla) return;
 
-    mostrarToast("Encuentro registrado correctamente.");
+        tabla.innerHTML = db.asignaciones.map(a => {
 
-});
+            const partido = buscarPartido(a.partido);
 
-
-/* =====================================================
-   20. AGENDA DEPORTIVA
-===================================================== */
-
-function renderAgenda() {
-
-    const fecha = $("agendaDate").value;
-
-    const disciplina = $("agendaSport").value;
-
-    const partidos = datos.partidos.filter(partido => {
-
-        return (!fecha || partido.fecha === fecha) &&
-            (!disciplina || partido.disciplina === disciplina);
-
-    }).sort((a, b) => {
-
-        return `${a.fecha} ${a.inicio}`
-            .localeCompare(`${b.fecha} ${b.inicio}`);
-
-    });
-
-    $("agendaTable").innerHTML = partidos.length
-
-        ? partidos.map(partido => `
-            <tr>
-
-                <td>${formatoFecha(partido.fecha)}</td>
-
-                <td>${partido.inicio}</td>
-
-                <td>${partido.fin}</td>
-
-                <td>${escaparHTML(partido.disciplina)}</td>
-
-                <td>${escaparHTML(partido.categoria)}</td>
-
-                <td>
-                    ${escaparHTML(partido.local)} vs.
-                    ${escaparHTML(partido.visitante)}
-                </td>
-
-                <td>
-                    ${escaparHTML(
-                        obtenerCancha(partido.cancha)?.nombre || "—"
-                    )}
-                </td>
-
-                <td>${escaparHTML(nombreArbitro(partido.id))}</td>
-
-                <td>${etiquetaEstado(partido)}</td>
-
-                <td>
-
-                    <button class="icon-button"
-                        data-action="ver-partido"
-                        data-id="${escaparHTML(partido.id)}"
-                        title="Ver encuentro">
-
-                        <i data-lucide="eye"></i>
-
-                    </button>
-
-                    <button class="icon-button"
-                        data-action="eliminar-partido"
-                        data-id="${escaparHTML(partido.id)}"
-                        title="Eliminar encuentro">
-
-                        <i data-lucide="trash-2"></i>
-
-                    </button>
-
-                </td>
-
-            </tr>
-        `).join("")
-
-        : filaVacia(10, "No hay encuentros programados.");
-
-}
-
-$("agendaDate").addEventListener("change", () => {
-
-    renderAgenda();
-    actualizarIconos();
-
-});
-
-$("agendaSport").addEventListener("change", () => {
-
-    renderAgenda();
-    actualizarIconos();
-
-});
-
-function renderProximosPartidos() {
-
-    const partidos = datos.partidos.filter(partido => {
-
-        return partido.fecha === fechaSeleccionada &&
-            partido.estado !== "Finalizado";
-
-    }).sort((a, b) => a.inicio.localeCompare(b.inicio));
-
-    $("upcomingMatches").innerHTML = partidos.length
-
-        ? partidos.map(partido => `
-            <tr>
-
-                <td>${partido.inicio}</td>
-
-                <td>${escaparHTML(partido.disciplina)}</td>
-
-                <td>
-                    ${escaparHTML(partido.local)} vs.
-                    ${escaparHTML(partido.visitante)}
-                </td>
-
-                <td>
-                    ${escaparHTML(
-                        obtenerCancha(partido.cancha)?.nombre || "—"
-                    )}
-                </td>
-
-                <td>${escaparHTML(nombreArbitro(partido.id))}</td>
-
-                <td>${etiquetaEstado(partido)}</td>
-
-            </tr>
-        `).join("")
-
-        : filaVacia(6, "No hay encuentros pendientes para esta jornada.");
-
-}
-
-
-/* =====================================================
-   21. ASIGNACIONES ARBITRALES
-===================================================== */
-
-function prepararAsignacion(partidoID = "") {
-
-    $("assignmentForm").reset();
-
-    $("assignmentAlert").hidden = true;
-
-    actualizarSelectores();
-
-    $("assignmentMatch").value = partidoID;
-
-    actualizarSelectorArbitros();
-
-    abrirModal("assignmentModal");
-
-}
-
-$("nuevaAsignacionBtn").addEventListener("click", () => {
-
-    prepararAsignacion();
-
-});
-
-$("createAssignmentBtn").addEventListener("click", () => {
-
-    prepararAsignacion();
-
-});
-
-$("assignRefereeBtn").addEventListener("click", () => {
-
-    prepararAsignacion(partidoSeleccionado);
-
-});
-
-function errorAsignacion(mensaje) {
-
-    const alerta = $("assignmentAlert");
-
-    alerta.textContent = mensaje;
-
-    alerta.hidden = false;
-
-}
-
-$("assignmentForm").addEventListener("submit", evento => {
-
-    evento.preventDefault();
-
-    $("assignmentAlert").hidden = true;
-
-    const formulario = new FormData(evento.target);
-
-    const partido = obtenerPartido(formulario.get("partido"));
-
-    const arbitro = obtenerArbitro(formulario.get("arbitro"));
-
-    const funcion = formulario.get("funcion");
-
-    if (!partido || !arbitro) {
-
-        errorAsignacion("Selecciona un partido y un árbitro.");
-
-        return;
-
-    }
-
-    if (partido.estado === "Finalizado") {
-
-        errorAsignacion("El encuentro ya finalizó.");
-
-        return;
-
-    }
-
-    if (arbitro.disciplina !== partido.disciplina) {
-
-        errorAsignacion(
-            "El árbitro no pertenece a esta disciplina."
-        );
-
-        return;
-
-    }
-
-    if (!arbitro.disponibilidad.includes(partido.fecha)) {
-
-        errorAsignacion(
-            "El árbitro no está disponible para esta jornada."
-        );
-
-        return;
-
-    }
-
-    if (arbitro.estado === "Pendiente") {
-
-        errorAsignacion(
-            "El árbitro todavía no confirma su disponibilidad."
-        );
-
-        return;
-
-    }
-
-    const duplicado = datos.asignaciones.some(asignacion => {
-
-        return asignacion.partido === partido.id &&
-            asignacion.arbitro === arbitro.id;
-
-    });
-
-    if (duplicado) {
-
-        errorAsignacion(
-            "El árbitro ya está asignado a este encuentro."
-        );
-
-        return;
-
-    }
-
-    const principalExistente = datos.asignaciones.some(a => {
-
-        return a.partido === partido.id &&
-            a.funcion === "Árbitro principal";
-
-    });
-
-    if (funcion === "Árbitro principal" && principalExistente) {
-
-        errorAsignacion(
-            "El partido ya tiene árbitro principal. Elimina la asignación anterior para sustituirlo."
-        );
-
-        return;
-
-    }
-
-    const conflicto = datos.asignaciones.some(asignacion => {
-
-        if (asignacion.arbitro !== arbitro.id) return false;
-
-        const otro = obtenerPartido(asignacion.partido);
-
-        if (!otro || otro.estado === "Finalizado") return false;
-
-        return otro.fecha === partido.fecha &&
-            horariosCruzan(
-                otro.inicio,
-                otro.fin,
-                partido.inicio,
-                partido.fin
-            );
-
-    });
-
-    if (conflicto) {
-
-        errorAsignacion(
-            "Conflicto de horarios: este árbitro ya tiene otro encuentro asignado."
-        );
-
-        return;
-
-    }
-
-    datos.asignaciones.push({
-
-        id: generarID("ASG"),
-
-        partido: partido.id,
-
-        arbitro: arbitro.id,
-
-        funcion,
-
-        observaciones: formulario.get("observaciones").trim(),
-
-        confirmacion: "Pendiente"
-
-    });
-
-    registrarNotificacion(
-        `${arbitro.nombre} asignado a ${partido.local} vs. ${partido.visitante}`
-    );
-
-    guardarDatos();
-
-    cerrarModal("assignmentModal");
-
-    renderizarTodo();
-
-    mostrarToast("Asignación arbitral registrada.");
-
-});
-
-function renderAsignaciones() {
-
-    $("assignmentsTable").innerHTML = datos.asignaciones.length
-
-        ? datos.asignaciones.map(asignacion => {
-
-            const partido = obtenerPartido(asignacion.partido);
-
-            const arbitro = obtenerArbitro(asignacion.arbitro);
+            const arbitro = buscarArbitro(a.arbitro);
 
             if (!partido || !arbitro) return "";
 
@@ -2273,584 +2332,460 @@ function renderAsignaciones() {
                 <tr>
 
                     <td>
-                        <strong>${escaparHTML(arbitro.nombre)}</strong>
+
+                        <strong>${escapar(arbitro.nombre)}</strong>
+
                         <br>
-                        <small>${escaparHTML(asignacion.funcion)}</small>
+
+                        <small>${escapar(a.funcion)}</small>
+
                     </td>
 
-                    <td>${escaparHTML(partido.disciplina)}</td>
+                    <td>${escapar(partido.disciplina)}</td>
 
                     <td>
-                        ${escaparHTML(
-                            obtenerCancha(partido.cancha)?.nombre || "—"
-                        )}
+                        ${escapar(buscarCancha(partido.cancha)?.nombre || "—")}
                     </td>
 
-                    <td>${formatoFecha(partido.fecha)}</td>
-
-                    <td>${partido.inicio} - ${partido.fin}</td>
+                    <td>${escapar(partido.fecha)}</td>
 
                     <td>
-                        <span class="court-status
-                            ${asignacion.confirmacion === "Confirmado"
-                                ? "green"
-                                : "orange"}">
+                        ${escapar(partido.inicio)} -
+                        ${escapar(partido.fin)}
+                    </td>
 
-                            ${escaparHTML(asignacion.confirmacion)}
-
-                        </span>
+                    <td>
+                        ${etiquetaEstado(a.confirmacion, "green")}
                     </td>
 
                     <td>
 
-                        <button class="icon-button"
-                            data-action="confirmar-asignacion"
-                            data-id="${escaparHTML(asignacion.id)}"
-                            title="Confirmar asistencia">
-
-                            <i data-lucide="check"></i>
-
-                        </button>
-
-                        <button class="icon-button"
-                            data-action="eliminar-asignacion"
-                            data-id="${escaparHTML(asignacion.id)}"
-                            title="Eliminar asignación">
-
-                            <i data-lucide="trash-2"></i>
-
-                        </button>
+                        ${partido.estado === "Programado"
+                            ? botonAccion(
+                                "eliminar-asignacion",
+                                a.id,
+                                "trash-2",
+                                "Retirar asignación"
+                            )
+                            : "—"}
 
                     </td>
 
                 </tr>
             `;
 
-        }).join("")
+        }).join("") || tablaVacia(
+            7,
+            "No existen asignaciones arbitrales."
+        );
 
-        : filaVacia(7, "No hay asignaciones registradas.");
-
-}
-
-
-/* =====================================================
-   22. RESULTADOS Y MARCADORES
-===================================================== */
-
-function prepararResultado(partidoID = "") {
-
-    $("resultForm").reset();
-
-    actualizarSelectores();
-
-    $("resultMatch").value = partidoID;
-
-    cargarMarcador();
-
-    abrirModal("resultModal");
-
-}
-
-function cargarMarcador() {
-
-    const partido = obtenerPartido($("resultMatch").value);
-
-    const formulario = $("resultForm");
-
-    formulario.elements.local.value =
-        partido?.marcadorLocal ?? 0;
-
-    formulario.elements.visitante.value =
-        partido?.marcadorVisitante ?? 0;
-
-    formulario.elements.observaciones.value =
-        partido?.observaciones || "";
-
-}
-
-$("resultMatch").addEventListener("change", cargarMarcador);
-
-$("addResultBtn").addEventListener("click", () => {
-
-    prepararResultado();
-
-});
-
-$("resultForm").addEventListener("submit", evento => {
-
-    evento.preventDefault();
-
-    const formulario = new FormData(evento.target);
-
-    const partido = obtenerPartido(formulario.get("partido"));
-
-    if (!partido) return;
-
-    const local = Number(formulario.get("local"));
-
-    const visitante = Number(formulario.get("visitante"));
-
-    if (
-        !Number.isInteger(local) ||
-        !Number.isInteger(visitante) ||
-        local < 0 ||
-        visitante < 0
-    ) {
-
-        mostrarToast("Marcador no válido.", "error");
-
-        return;
+        iconos();
 
     }
 
-    partido.marcadorLocal = local;
 
-    partido.marcadorVisitante = visitante;
+    /* =================================================
+       26. TABLA DE RESULTADOS
+    ================================================= */
 
-    partido.observaciones = formulario.get("observaciones");
+    function renderizarResultados() {
 
-    partido.estado = "Finalizado";
+        const tabla = $("resultsTable");
 
-    partido.finReal = partido.finReal || new Date().toISOString();
+        if (!tabla) return;
 
-    registrarNotificacion(
-        `Resultado final: ${partido.local} ${local} - ${visitante} ${partido.visitante}`
-    );
+        tabla.innerHTML = db.partidos
+            .filter(p => p.estado === "Finalizado")
+            .map(p => `
 
-    guardarDatos();
+                <tr>
 
-    cerrarModal("resultModal");
+                    <td>${escapar(p.fecha)}</td>
 
-    renderizarTodo();
+                    <td>${escapar(p.disciplina)}</td>
 
-    mostrarToast("Resultado guardado correctamente.");
+                    <td>${escapar(p.local)}</td>
 
-});
+                    <td>
 
-function renderResultados() {
+                        <strong style="font-size:18px;color:#75aaff">
 
-    const partidos = datos.partidos.filter(
-        partido => partido.estado === "Finalizado"
-    );
+                            ${p.marcadorLocal} -
+                            ${p.marcadorVisitante}
 
-    $("resultsTable").innerHTML = partidos.length
+                        </strong>
 
-        ? partidos.map(partido => `
-            <tr>
+                    </td>
 
-                <td>${formatoFecha(partido.fecha)}</td>
+                    <td>${escapar(p.visitante)}</td>
 
-                <td>${escaparHTML(partido.disciplina)}</td>
+                    <td>${escapar(nombreArbitro(p.id))}</td>
 
-                <td>${escaparHTML(partido.local)}</td>
+                    <td>
+                        ${etiquetaEstado("Finalizado", "blue")}
+                    </td>
 
-                <td>
-                    <strong style="color: #75aaff; font-size: 17px">
-                        ${partido.marcadorLocal} :
-                        ${partido.marcadorVisitante}
-                    </strong>
-                </td>
+                </tr>
 
-                <td>${escaparHTML(partido.visitante)}</td>
-
-                <td>${escaparHTML(nombreArbitro(partido.id))}</td>
-
-                <td>${etiquetaEstado(partido)}</td>
-
-            </tr>
-        `).join("")
-
-        : filaVacia(7, "Todavía no hay resultados registrados.");
-
-}
-
-
-/* =====================================================
-   23. CONTROL DE INCIDENCIAS
-===================================================== */
-
-function prepararIncidencia(canchaID = "") {
-
-    $("incidentForm").reset();
-
-    actualizarSelectores();
-
-    $("incidentCourt").value = canchaID;
-
-    abrirModal("incidentModal");
-
-}
-
-$("addIncidentBtn").addEventListener("click", () => {
-
-    prepararIncidencia();
-
-});
-
-$("reportIncidentBtn").addEventListener("click", () => {
-
-    prepararIncidencia(canchaSeleccionada);
-
-});
-
-$("incidentForm").addEventListener("submit", evento => {
-
-    evento.preventDefault();
-
-    const formulario = new FormData(evento.target);
-
-    const incidencia = {
-
-        id: generarID("INC"),
-
-        fecha: fechaSeleccionada,
-
-        fechaRegistro: new Date().toISOString(),
-
-        cancha: formulario.get("cancha"),
-
-        tipo: formulario.get("tipo"),
-
-        prioridad: formulario.get("prioridad"),
-
-        descripcion: formulario.get("descripcion").trim(),
-
-        estado: "Pendiente"
-
-    };
-
-    if (!incidencia.descripcion) {
-
-        mostrarToast("Describe la incidencia.", "error");
-
-        return;
+            `).join("") || tablaVacia(
+                7,
+                "Todavía no existen resultados registrados."
+            );
 
     }
 
-    datos.incidencias.push(incidencia);
 
-    registrarNotificacion(
-        `Nueva incidencia: ${incidencia.tipo}`
-    );
+    /* =================================================
+       27. TABLA DE INCIDENCIAS
+    ================================================= */
 
-    guardarDatos();
+    function renderizarIncidencias() {
 
-    cerrarModal("incidentModal");
+        const tabla = $("incidentsTable");
 
-    renderizarTodo();
+        if (!tabla) return;
 
-    mostrarToast("Incidencia registrada.", "warning");
+        tabla.innerHTML = db.incidencias.map(i => {
 
-});
+            const color =
 
-function renderIncidencias() {
+                i.prioridad === "Urgente" ? "red" :
 
-    $("incidentsTable").innerHTML = datos.incidencias.length
+                i.prioridad === "Alta" ? "red" :
 
-        ? datos.incidencias.map(incidencia => {
-
-            const color = ["Alta", "Urgente"]
-                .includes(incidencia.prioridad)
-                ? "red"
-                : "orange";
+                i.prioridad === "Media" ? "orange" : "blue";
 
             return `
                 <tr>
 
-                    <td>${escaparHTML(incidencia.id.slice(0, 12))}</td>
+                    <td>${escapar(i.id)}</td>
 
-                    <td>${formatoFecha(incidencia.fecha)}</td>
+                    <td>${escapar(i.fecha)}</td>
 
                     <td>
-                        ${escaparHTML(
-                            obtenerCancha(incidencia.cancha)?.nombre || "—"
+                        ${escapar(buscarCancha(i.cancha)?.nombre || "—")}
+                    </td>
+
+                    <td>${escapar(i.tipo)}</td>
+
+                    <td style="white-space:normal;min-width:180px">
+                        ${escapar(i.descripcion)}
+                    </td>
+
+                    <td>
+                        ${etiquetaEstado(i.prioridad, color)}
+                    </td>
+
+                    <td>
+
+                        ${etiquetaEstado(
+                            i.estado,
+                            i.estado === "Resuelta" ? "green" : "orange"
                         )}
-                    </td>
 
-                    <td>${escaparHTML(incidencia.tipo)}</td>
-
-                    <td style="white-space: normal; min-width: 180px">
-                        ${escaparHTML(incidencia.descripcion)}
-                    </td>
-
-                    <td>
-                        <span class="court-status ${color}">
-                            ${escaparHTML(incidencia.prioridad)}
-                        </span>
-                    </td>
-
-                    <td>
-                        <span class="court-status
-                            ${incidencia.estado === "Resuelta"
-                                ? "green"
-                                : "orange"}">
-
-                            ${escaparHTML(incidencia.estado)}
-
-                        </span>
                     </td>
 
                     <td>
 
-                        <button class="icon-button"
-                            data-action="resolver-incidencia"
-                            data-id="${escaparHTML(incidencia.id)}"
-                            title="Marcar como resuelta">
-
-                            <i data-lucide="check-circle"></i>
-
-                        </button>
+                        ${i.estado !== "Resuelta"
+                            ? botonAccion(
+                                "resolver-incidencia",
+                                i.id,
+                                "check",
+                                "Marcar como resuelta"
+                            )
+                            : "—"}
 
                     </td>
 
                 </tr>
             `;
 
-        }).join("")
+        }).join("") || tablaVacia(
+            8,
+            "No hay incidencias registradas."
+        );
 
-        : filaVacia(8, "No hay incidencias registradas.");
-
-}
-
-
-/* =====================================================
-   24. GRÁFICAS DINÁMICAS CON CHART.JS
-===================================================== */
-
-function crearGrafica(id, configuracion) {
-
-    if (!window.Chart || !$(id)) return;
-
-    if (graficas[id]) {
-
-        graficas[id].destroy();
+        iconos();
 
     }
 
-    graficas[id] = new Chart($(id), configuracion);
 
-}
+    /* =================================================
+       28. ACCIONES ADMINISTRATIVAS
+    ================================================= */
 
-function opcionesBarras() {
+    document.addEventListener("click", e => {
 
-    return {
+        const boton = e.target.closest("[data-action]");
 
-        responsive: true,
+        if (!boton) return;
 
-        maintainAspectRatio: false,
+        const accion = boton.dataset.action;
 
-        plugins: {
+        const id = boton.dataset.id;
 
-            legend: {
-                labels: {
-                    color: COLORES.texto,
-                    usePointStyle: true
+        switch (accion) {
+
+            case "cambiar-arbitro": {
+
+                const arbitro = buscarArbitro(id);
+
+                if (!arbitro) return;
+
+                if (estadoArbitro(arbitro) === "En cancha") {
+
+                    notificar(
+                        "El árbitro está atendiendo un encuentro.",
+                        "warning"
+                    );
+
+                    return;
+
                 }
+
+                const tieneAsignaciones = db.asignaciones.some(a =>
+                    a.arbitro === id &&
+                    buscarPartido(a.partido)?.estado === "Programado"
+                );
+
+                if (
+                    arbitro.estado === "Disponible" &&
+                    tieneAsignaciones
+                ) {
+
+                    notificar(
+                        "Retira sus asignaciones futuras antes de cambiar su estado.",
+                        "warning"
+                    );
+
+                    return;
+
+                }
+
+                arbitro.estado =
+                    arbitro.estado === "Pendiente"
+                        ? "Disponible"
+                        : "Pendiente";
+
+                guardarYActualizar("Estado arbitral actualizado.");
+
+                break;
+
             }
 
-        },
+            case "eliminar-arbitro": {
 
-        scales: {
+                if (db.asignaciones.some(a => a.arbitro === id)) {
 
-            x: {
+                    notificar(
+                        "No puedes eliminar un árbitro con asignaciones.",
+                        "error"
+                    );
 
-                ticks: {
-                    color: COLORES.texto
-                },
+                    return;
 
-                grid: {
-                    display: false
                 }
 
-            },
+                if (!confirm("¿Eliminar este árbitro?")) return;
 
-            y: {
+                db.arbitros = db.arbitros.filter(a => a.id !== id);
 
-                beginAtZero: true,
+                guardarYActualizar("Árbitro eliminado.");
 
-                ticks: {
-                    color: COLORES.texto,
-                    precision: 0
-                },
+                break;
 
-                grid: {
-                    color: COLORES.borde
+            }
+
+            case "eliminar-asignacion": {
+
+                const asignacion = db.asignaciones.find(
+                    a => a.id === id
+                );
+
+                if (
+                    !asignacion ||
+                    buscarPartido(asignacion.partido)?.estado !== "Programado"
+                ) return;
+
+                if (!confirm("¿Retirar esta asignación?")) return;
+
+                db.asignaciones = db.asignaciones.filter(
+                    a => a.id !== id
+                );
+
+                guardarYActualizar("Asignación retirada.");
+
+                break;
+
+            }
+
+            case "eliminar-partido": {
+
+                const partido = buscarPartido(id);
+
+                if (!partido || partido.estado !== "Programado") {
+                    return;
                 }
+
+                if (!confirm(
+                    "¿Eliminar el encuentro y sus asignaciones?"
+                )) return;
+
+                db.partidos = db.partidos.filter(p => p.id !== id);
+
+                db.asignaciones = db.asignaciones.filter(
+                    a => a.partido !== id
+                );
+
+                guardarYActualizar("Encuentro eliminado.");
+
+                break;
+
+            }
+
+            case "resolver-incidencia": {
+
+                const incidencia = db.incidencias.find(
+                    i => i.id === id
+                );
+
+                if (!incidencia) return;
+
+                incidencia.estado = "Resuelta";
+
+                guardarYActualizar("Incidencia resuelta.");
+
+                break;
+
+            }
+
+            case "ver-partido": {
+
+                const partido = buscarPartido(id);
+
+                if (!partido) return;
+
+                fechaSeleccionada = partido.fecha;
+
+                canchaSeleccionada = partido.cancha;
+
+                partidoSeleccionado = partido.id;
+
+                $$(".date-button").forEach(b => {
+
+                    b.classList.toggle(
+                        "active",
+                        b.dataset.date === fechaSeleccionada
+                    );
+
+                });
+
+                cambiarSeccion("dashboard");
+
+                actualizarTodo();
+
+                break;
 
             }
 
         }
 
-    };
+    });
 
-}
 
-function renderGraficas() {
+    /* =================================================
+       29. CENTRO DE NOTIFICACIONES
+    ================================================= */
 
-    if (!window.Chart) return;
+    function actualizarNotificaciones() {
 
-    Chart.defaults.font.family = "Inter, sans-serif";
+        const contenedor = $("notificationsList");
 
-    Chart.defaults.color = COLORES.texto;
+        if (!contenedor) return;
 
-    const estadisticas = actualizarEstadisticas();
+        const pendientes = db.incidencias.filter(
+            i => i.estado !== "Resuelta"
+        );
 
-    if (seccionActual === "dashboard") {
+        const sinArbitro = db.partidos.filter(
+            p => p.estado === "Programado" &&
+            !arbitroPrincipal(p.id)
+        );
 
-        crearGrafica("refereesChart", {
+        const avisos = [
 
-            type: "doughnut",
+            ...pendientes.map(i => ({
 
-            data: {
+                titulo: i.tipo,
 
-                labels: [
-                    "En cancha",
-                    "Disponibles",
-                    "Pendientes"
-                ],
+                descripcion:
+                    (buscarCancha(i.cancha)?.nombre || "") +
+                    " | " + i.prioridad +
+                    " | " + i.descripcion
 
-                datasets: [{
+            })),
 
-                    data: [
-                        estadisticas.activos,
-                        estadisticas.disponibles,
-                        estadisticas.pendientes
-                    ],
+            ...sinArbitro.map(p => ({
 
-                    backgroundColor: [
-                        COLORES.verde,
-                        COLORES.azul,
-                        COLORES.naranja
-                    ],
+                titulo: "Encuentro sin árbitro principal",
 
-                    borderWidth: 0,
+                descripcion:
+                    p.fecha + " | " +
+                    p.local + " vs " + p.visitante
 
-                    spacing: 4,
+            }))
 
-                    hoverOffset: 10
-
-                }]
-
-            },
-
-            options: {
-
-                responsive: true,
-
-                maintainAspectRatio: false,
-
-                cutout: "75%",
-
-                plugins: {
-
-                    legend: {
-                        display: false
-                    }
-
-                }
-
-            }
-
-        });
-
-        crearGrafica("matchesChart", {
-
-            type: "bar",
-
-            data: {
-
-                labels: [
-                    "10 MAR",
-                    "11 MAR",
-                    "12 MAR",
-                    "13 MAR"
-                ],
-
-                datasets: [
-
-                    {
-
-                        label: "Programados",
-
-                        data: DIAS.map(fecha => {
-
-                            return datos.partidos.filter(
-                                p => p.fecha === fecha
-                            ).length;
-
-                        }),
-
-                        backgroundColor: COLORES.azul,
-
-                        borderRadius: 6
-
-                    },
-
-                    {
-
-                        label: "Con árbitro",
-
-                        data: DIAS.map(fecha => {
-
-                            return datos.partidos.filter(p => {
-
-                                return p.fecha === fecha &&
-                                    asignacionesPartido(p.id).length;
-
-                            }).length;
-
-                        }),
-
-                        backgroundColor: COLORES.verde,
-
-                        borderRadius: 6
-
-                    }
-
-                ]
-
-            },
-
-            options: opcionesBarras()
-
-        });
-
-        const disciplinas = [
-            "Fútbol",
-            "Básquetbol",
-            "Voleibol"
         ];
 
-        crearGrafica("sportsChart", {
+        contenedor.innerHTML = avisos.map(a => `
 
-            type: "doughnut",
+            <div>
+
+                <strong>${escapar(a.titulo)}</strong>
+
+                <p>${escapar(a.descripcion)}</p>
+
+            </div>
+
+        `).join("") || "<p>No hay notificaciones pendientes.</p>";
+
+    }
+
+
+    /* =================================================
+       30. GRÁFICAS ESTADÍSTICAS
+    ================================================= */
+
+    function crearGrafica(id, tipo, etiquetas, datasets) {
+
+        if (!window.Chart || !$(id)) return;
+
+        const canvas = $(id);
+
+        if (canvas.closest("[hidden]")) return;
+
+        if (graficas[id]) {
+
+            graficas[id].data.labels = etiquetas;
+
+            graficas[id].data.datasets = datasets;
+
+            graficas[id].update();
+
+            return;
+
+        }
+
+        const circular = tipo === "doughnut" || tipo === "pie";
+
+        graficas[id] = new Chart(canvas, {
+
+            type: tipo,
 
             data: {
-
-                labels: disciplinas,
-
-                datasets: [{
-
-                    data: disciplinas.map(disciplina => {
-
-                        return datos.partidos.filter(
-                            p => p.disciplina === disciplina
-                        ).length;
-
-                    }),
-
-                    backgroundColor: [
-                        COLORES.verde,
-                        COLORES.naranja,
-                        COLORES.cyan
-                    ],
-
-                    borderWidth: 0,
-
-                    spacing: 4
-
-                }]
-
+                labels: etiquetas,
+                datasets
             },
 
             options: {
@@ -2859,17 +2794,62 @@ function renderGraficas() {
 
                 maintainAspectRatio: false,
 
-                cutout: "60%",
+                ...(circular ? {cutout: "68%"} : {}),
 
                 plugins: {
 
                     legend: {
+
+                        display: true,
 
                         position: "bottom",
 
                         labels: {
+
+                            color: "#94a3b8",
+
+                            padding: 14,
+
+                            boxWidth: 10,
+
                             usePointStyle: true,
-                            padding: 15
+
+                            font: {
+                                size: 10
+                            }
+
+                        }
+
+                    }
+
+                },
+
+                scales: circular ? {} : {
+
+                    x: {
+
+                        ticks: {
+                            color: "#94a3b8",
+                            font: {size: 10}
+                        },
+
+                        grid: {
+                            color: "#263750"
+                        }
+
+                    },
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+                            color: "#94a3b8",
+                            precision: 0
+                        },
+
+                        grid: {
+                            color: "#263750"
                         }
 
                     }
@@ -2882,532 +2862,488 @@ function renderGraficas() {
 
     }
 
-    if (seccionActual === "reportes") {
+    function actualizarGraficas() {
 
-        crearGrafica("workloadChart", {
+        if (!window.Chart) return;
 
-            type: "bar",
+        try {
 
-            data: {
+            const activos = db.arbitros.filter(
+                a => estadoArbitro(a) === "En cancha"
+            ).length;
 
-                labels: datos.arbitros.map(a => a.nombre),
+            const disponibles = db.arbitros.filter(
+                a => estadoArbitro(a) === "Disponible" &&
+                a.disponibilidad.includes(fechaSeleccionada)
+            ).length;
 
-                datasets: [{
+            const pendientes = db.arbitros.filter(
+                a => estadoArbitro(a) === "Pendiente"
+            ).length;
 
-                    label: "Partidos asignados",
+            const noDisponibles = Math.max(
+                0,
+                db.arbitros.length -
+                activos - disponibles - pendientes
+            );
 
-                    data: datos.arbitros.map(arbitro => {
+            crearGrafica(
 
-                        return datos.asignaciones.filter(
-                            a => a.arbitro === arbitro.id
-                        ).length;
+                "refereesChart",
 
-                    }),
+                "doughnut",
 
-                    backgroundColor: COLORES.azul,
+                [
+                    "En cancha",
+                    "Disponibles",
+                    "Pendientes",
+                    "No disponibles"
+                ],
 
-                    borderRadius: 6
+                [{
+
+                    data: [
+                        activos,
+                        disponibles,
+                        pendientes,
+                        noDisponibles
+                    ],
+
+                    backgroundColor: [
+                        "#36d399",
+                        "#397df5",
+                        "#f4b740",
+                        "#64748b"
+                    ],
+
+                    borderWidth: 0,
+
+                    hoverOffset: 6
 
                 }]
 
-            },
+            );
 
-            options: opcionesBarras()
+            crearGrafica(
 
-        });
+                "matchesChart",
 
-        crearGrafica("incidentsChart", {
+                "bar",
 
-            type: "bar",
+                ["10 MAR", "11 MAR", "12 MAR", "13 MAR"],
 
-            data: {
+                [
 
-                labels: ["10 MAR", "11 MAR", "12 MAR", "13 MAR"],
+                    {
 
-                datasets: [{
+                        label: "Con árbitro",
+
+                        data: JORNADAS.map(fecha =>
+                            db.partidos.filter(p =>
+                                p.fecha === fecha &&
+                                arbitroPrincipal(p.id)
+                            ).length
+                        ),
+
+                        backgroundColor: "#36d399",
+
+                        borderRadius: 5
+
+                    },
+
+                    {
+
+                        label: "Sin árbitro",
+
+                        data: JORNADAS.map(fecha =>
+                            db.partidos.filter(p =>
+                                p.fecha === fecha &&
+                                !arbitroPrincipal(p.id)
+                            ).length
+                        ),
+
+                        backgroundColor: "#f87171",
+
+                        borderRadius: 5
+
+                    }
+
+                ]
+
+            );
+
+            const deportes = [
+                "Fútbol",
+                "Básquetbol",
+                "Voleibol"
+            ];
+
+            crearGrafica(
+
+                "sportsChart",
+
+                "doughnut",
+
+                deportes,
+
+                [{
+
+                    data: deportes.map(deporte =>
+                        partidosJornada().filter(
+                            p => p.disciplina === deporte
+                        ).length
+                    ),
+
+                    backgroundColor: [
+                        "#36d399",
+                        "#f4b740",
+                        "#397df5"
+                    ],
+
+                    borderWidth: 0
+
+                }]
+
+            );
+
+            crearGrafica(
+
+                "workloadChart",
+
+                "bar",
+
+                db.arbitros.map(a => a.nombre),
+
+                [{
+
+                    label: "Encuentros asignados",
+
+                    data: db.arbitros.map(a =>
+                        db.asignaciones.filter(
+                            item => item.arbitro === a.id
+                        ).length
+                    ),
+
+                    backgroundColor: "#397df5",
+
+                    borderRadius: 5
+
+                }]
+
+            );
+
+            crearGrafica(
+
+                "incidentsChart",
+
+                "bar",
+
+                ["10 MAR", "11 MAR", "12 MAR", "13 MAR"],
+
+                [{
 
                     label: "Incidencias",
 
-                    data: DIAS.map(fecha => {
-
-                        return datos.incidencias.filter(
+                    data: JORNADAS.map(fecha =>
+                        db.incidencias.filter(
                             i => i.fecha === fecha
-                        ).length;
+                        ).length
+                    ),
 
-                    }),
+                    backgroundColor: "#f87171",
 
-                    backgroundColor: COLORES.rojo,
-
-                    borderRadius: 6
+                    borderRadius: 5
 
                 }]
 
-            },
+            );
 
-            options: opcionesBarras()
+        } catch (error) {
+
+            console.warn("Error en las gráficas:", error);
+
+        }
+
+    }
+
+
+    /* =================================================
+       31. EXPORTACIÓN DE REPORTES CSV
+    ================================================= */
+
+    function celdaCSV(valor) {
+
+        let contenido = String(valor ?? "");
+
+        // Evita interpretar datos como fórmulas de Excel.
+        if (/^[\s]*[=+\-@]/.test(contenido)) {
+
+            contenido = "'" + contenido;
+
+        }
+
+        return '"' + contenido.replace(/"/g, '""') + '"';
+
+    }
+
+    evento("exportReportBtn", "click", () => {
+
+        const filas = [
+
+            [
+                "Fecha",
+                "Hora inicio",
+                "Hora fin",
+                "Disciplina",
+                "Categoría",
+                "Cancha",
+                "Equipo local",
+                "Equipo visitante",
+                "Árbitro principal",
+                "Marcador local",
+                "Marcador visitante",
+                "Estado"
+            ],
+
+            ...db.partidos.map(p => [
+
+                p.fecha,
+
+                p.inicio,
+
+                p.fin,
+
+                p.disciplina,
+
+                p.categoria,
+
+                buscarCancha(p.cancha)?.nombre || "",
+
+                p.local,
+
+                p.visitante,
+
+                nombreArbitro(p.id),
+
+                p.estado === "Finalizado" ? p.marcadorLocal : "",
+
+                p.estado === "Finalizado" ? p.marcadorVisitante : "",
+
+                estadoPartido(p).texto
+
+            ])
+
+        ];
+
+        const csv = "\uFEFF" + filas.map(fila =>
+            fila.map(celdaCSV).join(",")
+        ).join("\r\n");
+
+        const archivo = new Blob(
+            [csv],
+            {type: "text/csv;charset=utf-8;"}
+        );
+
+        const url = URL.createObjectURL(archivo);
+
+        const enlace = document.createElement("a");
+
+        enlace.href = url;
+
+        enlace.download = "Reporte_Torneo_Motolinia_2027.csv";
+
+        document.body.appendChild(enlace);
+
+        enlace.click();
+
+        enlace.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        notificar("Reporte CSV generado.", "success");
+
+    });
+
+
+    /* =================================================
+       32. CONFIGURACIÓN DEL TORNEO
+    ================================================= */
+
+    function cargarConfiguracion() {
+
+        const formulario = $("settingsForm");
+
+        if (!formulario) return;
+
+        Object.entries(db.configuracion).forEach(([clave, valor]) => {
+
+            if (formulario.elements[clave]) {
+
+                formulario.elements[clave].value = valor;
+
+            }
 
         });
 
+        const titulo = document.querySelector(".topbar h1");
+
+        if (titulo) {
+
+            titulo.textContent =
+                db.configuracion.tournament.toUpperCase();
+
+        }
+
+        const sede = document.querySelector(
+            ".topbar .event-info span:nth-child(2)"
+        );
+
+        if (sede) {
+
+            sede.innerHTML = `
+                <i data-lucide="map-pin"></i>
+                ${escapar(db.configuracion.venue)}
+            `;
+
+        }
+
     }
 
-}
+    evento("settingsForm", "submit", e => {
 
+        e.preventDefault();
 
-/* =====================================================
-   25. EXPORTACIÓN DE REPORTES CSV
-===================================================== */
+        const datos = Object.fromEntries(
+            new FormData(e.target)
+        );
 
-function escaparCSV(valor) {
+        db.configuracion = {
 
-    let texto = String(valor ?? "");
+            ...db.configuracion,
 
-    // Evitar que Excel interprete los datos como fórmulas.
-    if (/^[\s]*[=+\-@]/.test(texto)) {
+            tournament: datos.tournament.trim(),
 
-        texto = "'" + texto;
+            venue: datos.venue.trim()
 
-    }
+        };
 
-    return `"${texto.replace(/"/g, '""')}"`;
+        cargarConfiguracion();
 
-}
-
-function descargarCSV(nombre, filas) {
-
-    const contenido = "\uFEFF" + filas.map(fila => {
-
-        return fila.map(escaparCSV).join(",");
-
-    }).join("\r\n");
-
-    const archivo = new Blob(
-        [contenido],
-        { type: "text/csv;charset=utf-8;" }
-    );
-
-    const enlace = document.createElement("a");
-
-    const url = URL.createObjectURL(archivo);
-
-    enlace.href = url;
-
-    enlace.download = nombre;
-
-    document.body.appendChild(enlace);
-
-    enlace.click();
-
-    enlace.remove();
-
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-}
-
-$("exportReportBtn").addEventListener("click", () => {
-
-    const filas = [[
-
-        "Fecha",
-        "Disciplina",
-        "Categoría",
-        "Cancha",
-        "Equipo local",
-        "Equipo visitante",
-        "Inicio",
-        "Fin",
-        "Árbitros",
-        "Estado",
-        "Marcador local",
-        "Marcador visitante"
-
-    ]];
-
-    datos.partidos.forEach(partido => {
-
-        filas.push([
-
-            partido.fecha,
-
-            partido.disciplina,
-
-            partido.categoria,
-
-            obtenerCancha(partido.cancha)?.nombre,
-
-            partido.local,
-
-            partido.visitante,
-
-            partido.inicio,
-
-            partido.fin,
-
-            nombreArbitro(partido.id),
-
-            estadoPartido(partido).texto,
-
-            partido.estado === "Finalizado"
-                ? partido.marcadorLocal : "",
-
-            partido.estado === "Finalizado"
-                ? partido.marcadorVisitante : ""
-
-        ]);
+        guardarYActualizar("Configuración guardada.");
 
     });
 
-    descargarCSV(
-        "Reporte_Arbitral_Motolinia_2027.csv",
-        filas
-    );
 
-    mostrarToast("Reporte exportado correctamente.");
+    /* =================================================
+       33. ACTUALIZACIÓN GENERAL DEL SISTEMA
+    ================================================= */
 
-});
+    function actualizarTodo() {
 
+        actualizarIndicadores();
 
-/* =====================================================
-   26. CONFIGURACIÓN GENERAL
-===================================================== */
+        renderizarCanchas();
 
-function aplicarConfiguracion() {
+        actualizarCanchaSeleccionada();
 
-    const configuracion = datos.configuracion;
+        renderizarArbitros();
 
-    const formulario = $("settingsForm");
+        renderizarAgenda();
 
-    Object.entries(configuracion).forEach(([campo, valor]) => {
+        renderizarProximos();
 
-        if (formulario.elements[campo]) {
+        renderizarAsignaciones();
 
-            formulario.elements[campo].value = valor;
+        renderizarResultados();
 
-        }
+        renderizarIncidencias();
 
-    });
+        actualizarNotificaciones();
 
-    document.querySelector(".topbar h1").textContent =
-        configuracion.tournament.toUpperCase();
+        actualizarSelectores();
 
-    document.title =
-        `Referee Control | ${configuracion.tournament}`;
+        actualizarGraficas();
 
-    const sede = document.querySelector(
-        ".event-info span:last-child"
-    );
-
-    sede.innerHTML = `
-        <i data-lucide="map-pin"></i>
-        ${escaparHTML(configuracion.venue)}
-    `;
-
-    // Esta versión conserva las cuatro jornadas oficiales.
-    formulario.elements.startDate.readOnly = true;
-    formulario.elements.endDate.readOnly = true;
-
-}
-
-$("settingsForm").addEventListener("submit", evento => {
-
-    evento.preventDefault();
-
-    const formulario = new FormData(evento.target);
-
-    const nombre = formulario.get("tournament").trim();
-
-    const sede = formulario.get("venue").trim();
-
-    if (!nombre || !sede) {
-
-        mostrarToast("Completa el nombre y la sede.", "error");
-
-        return;
+        iconos();
 
     }
 
-    datos.configuracion.tournament = nombre;
 
-    datos.configuracion.venue = sede;
+    /* =================================================
+       34. REINICIO DE DATOS DE DEMOSTRACIÓN
+    ================================================= */
 
-    guardarDatos();
+    const configuracion = $("settingsForm");
 
-    aplicarConfiguracion();
+    if (configuracion) {
 
-    actualizarIconos();
+        const boton = document.createElement("button");
 
-    mostrarToast("Configuración guardada.");
+        boton.type = "button";
 
-});
+        boton.className = "btn btn-danger";
 
+        boton.textContent = "Eliminar datos de demostración y registros locales";
 
-/* =====================================================
-   27. ACCIONES DINÁMICAS DE LAS TABLAS
-===================================================== */
+        boton.addEventListener("click", () => {
 
-document.addEventListener("click", evento => {
+            const aceptar = confirm(
 
-    const tarjeta = evento.target.closest("[data-court]");
+                "Se eliminarán todas las canchas, árbitros, " +
+                "encuentros, asignaciones e incidencias de este navegador. " +
+                "¿Deseas continuar?"
 
-    if (tarjeta) {
+            );
 
-        seleccionarCancha(tarjeta.dataset.court);
+            if (!aceptar) return;
 
-        return;
+            db.canchas = [];
+
+            db.arbitros = [];
+
+            db.partidos = [];
+
+            db.asignaciones = [];
+
+            db.incidencias = [];
+
+            canchaSeleccionada = null;
+
+            partidoSeleccionado = null;
+
+            guardarYActualizar(
+                "Datos eliminados. Sistema listo para nuevos registros."
+            );
+
+        });
+
+        configuracion.appendChild(boton);
 
     }
 
-    const boton = evento.target.closest("[data-action]");
 
-    if (!boton) return;
+    /* =================================================
+       35. INICIALIZACIÓN
+    ================================================= */
 
-    const accion = boton.dataset.action;
+    cargarConfiguracion();
 
-    const id = boton.dataset.id;
+    if (!buscarCancha(canchaSeleccionada)) {
 
-    switch (accion) {
-
-        case "editar-arbitro":
-
-            editarArbitro(id);
-
-            return;
-
-        case "eliminar-arbitro":
-
-            eliminarArbitro(id);
-
-            return;
-
-        case "ver-partido": {
-
-            const partido = obtenerPartido(id);
-
-            if (!partido) return;
-
-            fechaSeleccionada = partido.fecha;
-
-            canchaSeleccionada = partido.cancha;
-
-            partidoSeleccionado = partido.id;
-
-            document.querySelectorAll(".date-button")
-                .forEach(b => {
-
-                    b.classList.toggle(
-                        "active",
-                        b.dataset.date === fechaSeleccionada
-                    );
-
-                });
-
-            cambiarSeccion("dashboard");
-
-            return;
-
-        }
-
-        case "eliminar-partido": {
-
-            const partido = obtenerPartido(id);
-
-            if (!partido || partido.estado !== "Programado") {
-
-                mostrarToast(
-                    "Solo puedes eliminar encuentros programados.",
-                    "warning"
-                );
-
-                return;
-
-            }
-
-            if (!confirm("¿Eliminar el encuentro y sus asignaciones?")) {
-
-                return;
-
-            }
-
-            datos.partidos = datos.partidos.filter(p => p.id !== id);
-
-            datos.asignaciones = datos.asignaciones.filter(
-                a => a.partido !== id
-            );
-
-            mostrarToast("Encuentro eliminado.");
-
-            break;
-
-        }
-
-        case "confirmar-asignacion": {
-
-            const asignacion = datos.asignaciones.find(
-                a => a.id === id
-            );
-
-            if (!asignacion) return;
-
-            asignacion.confirmacion = "Confirmado";
-
-            mostrarToast("Asistencia confirmada.");
-
-            break;
-
-        }
-
-        case "eliminar-asignacion": {
-
-            const asignacion = datos.asignaciones.find(
-                a => a.id === id
-            );
-
-            const partido = obtenerPartido(asignacion?.partido);
-
-            if (!partido || partido.estado !== "Programado") {
-
-                mostrarToast(
-                    "No puedes eliminar esta asignación.",
-                    "warning"
-                );
-
-                return;
-
-            }
-
-            if (!confirm("¿Eliminar esta asignación arbitral?")) {
-
-                return;
-
-            }
-
-            datos.asignaciones = datos.asignaciones.filter(
-                a => a.id !== id
-            );
-
-            mostrarToast("Asignación eliminada.");
-
-            break;
-
-        }
-
-        case "resolver-incidencia": {
-
-            const incidencia = datos.incidencias.find(
-                i => i.id === id
-            );
-
-            if (!incidencia) return;
-
-            incidencia.estado = "Resuelta";
-
-            mostrarToast("Incidencia resuelta.");
-
-            break;
-
-        }
-
-        default:
-
-            return;
+        canchaSeleccionada = db.canchas[0]?.id || null;
 
     }
 
-    guardarDatos();
+    actualizarTodo();
 
-    renderizarTodo();
-
-});
-
-
-/* =====================================================
-   28. PANEL DE NOTIFICACIONES
-===================================================== */
-
-$("notificationBtn").addEventListener("click", () => {
-
-    renderNotificaciones();
-
-    abrirModal("notificationsModal");
-
-});
-
-
-/* =====================================================
-   29. ACTUALIZACIÓN GENERAL DEL SISTEMA
-===================================================== */
-
-function renderizarTodo() {
-
-    actualizarEstadisticas();
-
-    renderCanchas();
-
-    renderEncuentro();
-
-    renderArbitros();
-
-    renderAgenda();
-
-    renderProximosPartidos();
-
-    renderAsignaciones();
-
-    renderResultados();
-
-    renderIncidencias();
-
-    actualizarSelectores();
-
-    renderGraficas();
-
-    actualizarIconos();
-
-}
-
-
-/* =====================================================
-   30. INICIALIZACIÓN
-===================================================== */
-
-function iniciarSistema() {
-
-    aplicarConfiguracion();
-
-    actualizarReloj();
-
-    texto("systemStatus", "Modo local · Demostración");
-
-    renderizarTodo();
-
-    mostrarToast(
-        "Centro de control arbitral iniciado.",
-        "info"
-    );
+    texto("systemStatus", "Sistema activo · Modo local");
 
     console.log(
-        "%c REFEREE CONTROL | MOTOLINÍA 2027 ",
-        "background: #397df5; color: white; font-size: 18px; padding: 10px;"
+        "REFEREE CONTROL SYSTEM | MOTOLINÍA 2027 | INICIADO"
     );
 
-    console.log("Sistema inicializado correctamente.");
-
 }
-
-if (document.readyState === "loading") {
-
-    document.addEventListener(
-        "DOMContentLoaded",
-        iniciarSistema
-    );
-
-} else {
-
-    iniciarSistema();
-
-}
-
 
 /* =====================================================
-   FIN DEL SCRIPT
-   REFEREE CONTROL | MOTOLINÍA 2027
+   FIN DEL ARCHIVO SCRIPT.JS
 ===================================================== */

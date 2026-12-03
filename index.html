@@ -7,798 +7,422 @@
 
     <title>Referee Control | Torneo Motolinía 2027</title>
 
-    <meta name="description" content="Sistema de gestión y coordinación arbitral del Torneo Motolinía 2027.">
-
-    <!-- Tipografía -->
+    <!-- TIPOGRAFÍA -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Iconos -->
-    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+    <!-- ESTILOS -->
+    <link rel="stylesheet" href="style.css">
 
-    <!-- Gráficas -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <!-- ICONOS Y GRÁFICAS -->
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
 
-    <!-- Estilos -->
-    <link rel="stylesheet" href="estilos.css">
-
-    <!-- JavaScript -->
+    <!-- JAVASCRIPT PRINCIPAL -->
     <script src="script.js" defer></script>
+
+    <style>
+        [hidden] {
+            display: none !important;
+        }
+
+        .chart-container {
+            position: relative;
+            min-height: 240px;
+            height: 240px;
+        }
+    </style>
 </head>
 
 <body>
 
-    <div class="app-container">
+<div class="app-layout">
 
-        <!-- =====================================
-             MENÚ LATERAL
-        ====================================== -->
+    <!-- =========================================
+         MENÚ LATERAL
+    ========================================== -->
 
-        <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar">
 
-            <div class="brand">
-
-                <div class="brand-icon">
-                    <i data-lucide="shield-check"></i>
-                </div>
-
-                <div class="brand-text">
-                    <h2>REFEREE<span>CONTROL</span></h2>
-                    <p>MOTOLINÍA 2027</p>
-                </div>
-
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i data-lucide="shield-check"></i>
             </div>
 
-            <div class="sidebar-label">
-                CENTRO DE OPERACIONES
+            <div>
+                <h2>REFEREE</h2>
+                <span>CONTROL SYSTEM</span>
             </div>
+        </div>
 
-            <nav class="navigation">
+        <div class="sidebar-event">
+            <span>TORNEO OFICIAL</span>
+            <h3>Motolinía 2027</h3>
+            <p>10 — 13 de marzo</p>
+        </div>
 
-                <button class="nav-link active" data-section="dashboard">
-                    <i data-lucide="layout-dashboard"></i>
-                    <span>Panel de control</span>
-                </button>
+        <nav class="sidebar-nav">
 
-                <button class="nav-link" data-section="canchas">
-                    <i data-lucide="map"></i>
-                    <span>Canchas</span>
-                </button>
+            <p class="nav-title">CENTRO DE OPERACIONES</p>
 
-                <button class="nav-link" data-section="arbitros">
-                    <i data-lucide="users"></i>
-                    <span>Árbitros</span>
-                </button>
+            <button class="nav-link active" data-section="dashboard">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Panel general</span>
+            </button>
 
-                <button class="nav-link" data-section="agenda">
-                    <i data-lucide="calendar-days"></i>
-                    <span>Agenda deportiva</span>
-                </button>
+            <button class="nav-link" data-section="canchas">
+                <i data-lucide="map"></i>
+                <span>Canchas deportivas</span>
+            </button>
 
-                <button class="nav-link" data-section="asignaciones">
-                    <i data-lucide="clipboard-list"></i>
-                    <span>Asignaciones</span>
-                </button>
+            <button class="nav-link" data-section="arbitros">
+                <i data-lucide="users"></i>
+                <span>Árbitros</span>
+            </button>
 
-                <button class="nav-link" data-section="resultados">
-                    <i data-lucide="trophy"></i>
-                    <span>Resultados</span>
-                </button>
+            <button class="nav-link" data-section="agenda">
+                <i data-lucide="calendar-days"></i>
+                <span>Agenda deportiva</span>
+            </button>
 
-                <button class="nav-link" data-section="incidencias">
-                    <i data-lucide="triangle-alert"></i>
-                    <span>Incidencias</span>
-                    <span class="notification-count" id="incidenciasCount">0</span>
-                </button>
+            <button class="nav-link" data-section="asignaciones">
+                <i data-lucide="clipboard-check"></i>
+                <span>Asignaciones</span>
+            </button>
 
-                <button class="nav-link" data-section="reportes">
-                    <i data-lucide="chart-no-axes-combined"></i>
-                    <span>Reportes</span>
-                </button>
+            <p class="nav-title">SEGUIMIENTO</p>
 
-            </nav>
+            <button class="nav-link" data-section="resultados">
+                <i data-lucide="trophy"></i>
+                <span>Resultados</span>
+            </button>
 
-            <div class="sidebar-label">
-                CONFIGURACIÓN
-            </div>
+            <button class="nav-link" data-section="incidencias">
+                <i data-lucide="triangle-alert"></i>
+                <span>Incidencias</span>
+                <span id="incidenciasCount">0</span>
+            </button>
 
-            <nav class="navigation">
+            <button class="nav-link" data-section="reportes">
+                <i data-lucide="chart-no-axes-combined"></i>
+                <span>Estadísticas y reportes</span>
+            </button>
 
-                <button class="nav-link" data-section="configuracion">
-                    <i data-lucide="settings"></i>
-                    <span>Configuración</span>
-                </button>
+            <p class="nav-title">ADMINISTRACIÓN</p>
 
-                <button class="nav-link" id="fullscreenBtn">
-                    <i data-lucide="maximize"></i>
-                    <span>Pantalla completa</span>
-                </button>
+            <button class="nav-link" data-section="configuracion">
+                <i data-lucide="settings"></i>
+                <span>Configuración</span>
+            </button>
 
-            </nav>
+        </nav>
 
-            <div class="sidebar-footer">
-
-                <div class="system-status">
-                    <span class="status-dot"></span>
-                    <span id="systemStatus">Modo demostración</span>
-                </div>
-
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            <div>
+                <strong id="systemStatus">Iniciando sistema...</strong>
                 <p>Universidad Motolinía del Pedregal</p>
-                <small>Referee Control · V1.0</small>
-
             </div>
+        </div>
 
-        </aside>
+    </aside>
 
+    <!-- =========================================
+         CONTENIDO PRINCIPAL
+    ========================================== -->
 
-        <!-- =====================================
-             CONTENIDO PRINCIPAL
-        ====================================== -->
+    <main class="main-content">
 
-        <main class="main-content">
+        <!-- ENCABEZADO -->
 
-            <!-- ENCABEZADO SUPERIOR -->
+        <header class="topbar">
 
-            <header class="topbar">
+            <div class="topbar-left">
 
-                <div class="topbar-left">
+                <button class="icon-button" id="menuToggle" aria-label="Abrir menú">
+                    <i data-lucide="menu"></i>
+                </button>
 
-                    <button class="icon-button" id="menuToggle" aria-label="Abrir menú">
-                        <i data-lucide="menu"></i>
-                    </button>
+                <div>
+                    <h1>TORNEO MOTOLINÍA 2027</h1>
 
-                    <div>
-                        <h1>TORNEO MOTOLINÍA 2027</h1>
-                        <p>Centro de coordinación arbitral</p>
-                    </div>
-
-                </div>
-
-                <div class="topbar-right">
-
-                    <div class="live-clock">
-                        <i data-lucide="clock"></i>
-                        <span id="reloj">--:--:--</span>
-                    </div>
-
-                    <button class="icon-button" id="notificationBtn" aria-label="Notificaciones">
-                        <i data-lucide="bell"></i>
-                    </button>
-
-                    <div class="user-profile">
-
-                        <div class="avatar">
-                            <i data-lucide="user-round"></i>
-                        </div>
-
-                        <div>
-                            <strong>Administrador</strong>
-                            <small>Coordinación arbitral</small>
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </header>
-
-
-            <!-- =====================================
-                 DASHBOARD PRINCIPAL
-            ====================================== -->
-
-            <section class="page-section active" id="dashboard">
-
-                <div class="welcome-banner">
-
-                    <div class="welcome-content">
-
-                        <span class="eyebrow">
-                            CENTRO DE OPERACIONES DEPORTIVAS
+                    <div class="event-info">
+                        <span>
+                            <i data-lucide="calendar"></i>
+                            10 al 13 de marzo de 2027
                         </span>
 
-                        <h2>CONTROL ARBITRAL</h2>
-
-                        <p>
-                            Gestiona, coordina y supervisa las actividades
-                            arbitrales del Torneo Motolinía 2027.
-                        </p>
-
-                        <div class="event-info">
-
-                            <span>
-                                <i data-lucide="calendar-days"></i>
-                                10 al 13 de marzo de 2027
-                            </span>
-
-                            <span>
-                                <i data-lucide="map-pin"></i>
-                                Deportivo Juventud
-                            </span>
-
-                        </div>
-
+                        <span>
+                            <i data-lucide="map-pin"></i>
+                            Deportivo Juventud
+                        </span>
                     </div>
-
-                    <div class="banner-decoration">
-                        <i data-lucide="shield-check"></i>
-                    </div>
-
                 </div>
 
+            </div>
 
-                <!-- ESTADÍSTICAS PRINCIPALES -->
+            <div class="topbar-right">
 
-                <div class="stats-grid">
-
-                    <article class="stat-card blue">
-
-                        <div class="stat-icon">
-                            <i data-lucide="users"></i>
-                        </div>
-
-                        <div class="stat-content">
-                            <p>Árbitros registrados</p>
-                            <h3 id="totalArbitros">24</h3>
-                            <small>Personal arbitral</small>
-                        </div>
-
-                    </article>
-
-                    <article class="stat-card green">
-
-                        <div class="stat-icon">
-                            <i data-lucide="activity"></i>
-                        </div>
-
-                        <div class="stat-content">
-                            <p>Árbitros en cancha</p>
-                            <h3 id="arbitrosActivos">12</h3>
-                            <small>En actividad</small>
-                        </div>
-
-                    </article>
-
-                    <article class="stat-card cyan">
-
-                        <div class="stat-icon">
-                            <i data-lucide="user-check"></i>
-                        </div>
-
-                        <div class="stat-content">
-                            <p>Árbitros disponibles</p>
-                            <h3 id="arbitrosDisponibles">8</h3>
-                            <small>Listos para asignar</small>
-                        </div>
-
-                    </article>
-
-                    <article class="stat-card orange">
-
-                        <div class="stat-icon">
-                            <i data-lucide="clock"></i>
-                        </div>
-
-                        <div class="stat-content">
-                            <p>Árbitros pendientes</p>
-                            <h3 id="arbitrosPendientes">4</h3>
-                            <small>Por confirmar</small>
-                        </div>
-
-                    </article>
-
-                    <article class="stat-card purple">
-
-                        <div class="stat-icon">
-                            <i data-lucide="calendar-check"></i>
-                        </div>
-
-                        <div class="stat-content">
-                            <p>Partidos programados</p>
-                            <h3 id="totalPartidos">80</h3>
-                            <small>Total del torneo</small>
-                        </div>
-
-                    </article>
-
-                    <article class="stat-card red">
-
-                        <div class="stat-icon">
-                            <i data-lucide="alert-circle"></i>
-                        </div>
-
-                        <div class="stat-content">
-                            <p>Partidos sin árbitro</p>
-                            <h3 id="partidosPendientes">5</h3>
-                            <small>Requieren atención</small>
-                        </div>
-
-                    </article>
-
-                </div>
-
-
-                <!-- SELECTOR DE JORNADAS -->
-
-                <div class="section-header">
+                <div class="clock-container">
+                    <i data-lucide="clock"></i>
 
                     <div>
-                        <h2>Mapa operativo de canchas</h2>
-                        <p>Supervisión de encuentros y asignaciones.</p>
+                        <small>HORA CDMX</small>
+                        <strong id="reloj">00:00:00</strong>
+                    </div>
+                </div>
+
+                <button class="icon-button" id="notificationBtn" aria-label="Notificaciones">
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <button class="icon-button" id="fullscreenBtn" aria-label="Pantalla completa">
+                    <i data-lucide="maximize"></i>
+                </button>
+
+                <div class="user-profile">
+                    <div class="avatar">UMP</div>
+                    <div>
+                        <strong>Coordinación</strong>
+                        <small>Control arbitral</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- =========================================
+             PANEL GENERAL
+        ========================================== -->
+
+        <section class="page-section active" id="dashboard">
+
+            <div class="section-header">
+
+                <div>
+                    <span class="eyebrow">CENTRO DE CONTROL DEPORTIVO</span>
+                    <h2>Panel de operaciones</h2>
+                    <p>Gestión y seguimiento de la actividad arbitral.</p>
+                </div>
+
+                <button class="btn btn-primary" id="nuevaAsignacionBtn">
+                    <i data-lucide="plus"></i>
+                    Nueva asignación
+                </button>
+
+            </div>
+
+            <!-- JORNADAS -->
+
+            <div class="date-selector">
+
+                <button class="date-button active" data-date="2027-03-10">
+                    <small>JORNADA 01</small>
+                    <strong>10 MAR</strong>
+                    <span>Miércoles</span>
+                </button>
+
+                <button class="date-button" data-date="2027-03-11">
+                    <small>JORNADA 02</small>
+                    <strong>11 MAR</strong>
+                    <span>Jueves</span>
+                </button>
+
+                <button class="date-button" data-date="2027-03-12">
+                    <small>JORNADA 03</small>
+                    <strong>12 MAR</strong>
+                    <span>Viernes</span>
+                </button>
+
+                <button class="date-button" data-date="2027-03-13">
+                    <small>JORNADA 04</small>
+                    <strong>13 MAR</strong>
+                    <span>Sábado</span>
+                </button>
+
+            </div>
+
+            <!-- INDICADORES -->
+
+            <div class="stats-grid">
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">
+                        <i data-lucide="users"></i>
+                    </div>
+                    <span>Árbitros registrados</span>
+                    <h3 id="totalArbitros">0</h3>
+                    <small>Personal arbitral</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">
+                        <i data-lucide="activity"></i>
+                    </div>
+                    <span>Árbitros en cancha</span>
+                    <h3 id="arbitrosActivos">0</h3>
+                    <small>En actividad</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon cyan">
+                        <i data-lucide="user-check"></i>
+                    </div>
+                    <span>Árbitros disponibles</span>
+                    <h3 id="arbitrosDisponibles">0</h3>
+                    <small>Estado disponible</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon orange">
+                        <i data-lucide="user-round-clock"></i>
+                    </div>
+                    <span>Confirmaciones pendientes</span>
+                    <h3 id="arbitrosPendientes">0</h3>
+                    <small>Por confirmar</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon purple">
+                        <i data-lucide="calendar-check"></i>
+                    </div>
+                    <span>Total de encuentros</span>
+                    <h3 id="totalPartidos">0</h3>
+                    <small>Programación general</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon red">
+                        <i data-lucide="alert-circle"></i>
+                    </div>
+                    <span>Partidos sin árbitro</span>
+                    <h3 id="partidosPendientes">0</h3>
+                    <small>Requieren atención</small>
+                </article>
+
+            </div>
+
+            <!-- MAPA DE CANCHAS -->
+
+            <div class="operations-grid">
+
+                <article class="panel courts-panel">
+
+                    <div class="panel-header">
+                        <div>
+                            <h3>
+                                <i data-lucide="map"></i>
+                                Mapa operativo de canchas
+                            </h3>
+                            <p>Selecciona una cancha para consultar su actividad.</p>
+                        </div>
+
+                        <button class="btn btn-secondary" data-go="canchas">
+                            Ver todas
+                        </button>
                     </div>
 
-                    <button class="primary-button" id="nuevaAsignacionBtn">
-                        <i data-lucide="plus"></i>
-                        Nueva asignación
-                    </button>
-
-                </div>
-
-                <div class="date-selector">
-
-                    <button class="date-button active" data-date="2027-03-10">
-                        <small>MIÉRCOLES</small>
-                        <strong>10 MAR</strong>
-                        <span>Jornada 1</span>
-                    </button>
-
-                    <button class="date-button" data-date="2027-03-11">
-                        <small>JUEVES</small>
-                        <strong>11 MAR</strong>
-                        <span>Jornada 2</span>
-                    </button>
-
-                    <button class="date-button" data-date="2027-03-12">
-                        <small>VIERNES</small>
-                        <strong>12 MAR</strong>
-                        <span>Jornada 3</span>
-                    </button>
-
-                    <button class="date-button" data-date="2027-03-13">
-                        <small>SÁBADO</small>
-                        <strong>13 MAR</strong>
-                        <span>Jornada 4</span>
-                    </button>
-
-                </div>
-
-
-                <!-- LEYENDA DE ESTADOS -->
-
-                <div class="status-legend">
-
-                    <span>
-                        <i class="legend-dot green"></i>
-                        En juego
-                    </span>
-
-                    <span>
-                        <i class="legend-dot orange"></i>
-                        Por comenzar
-                    </span>
-
-                    <span>
-                        <i class="legend-dot red"></i>
-                        Sin árbitro
-                    </span>
-
-                    <span>
-                        <i class="legend-dot gray"></i>
-                        Disponible
-                    </span>
-
-                    <span>
-                        <i class="legend-dot blue"></i>
-                        Finalizado
-                    </span>
-
-                </div>
-
-
-                <!-- =====================================
-                     CANCHAS GRÁFICAS INTERACTIVAS
-                ====================================== -->
-
-                <div class="courts-grid" id="courtsGrid">
-
-
-                    <!-- CANCHA 1: FÚTBOL -->
-
-                    <button class="court-card selected" data-court="1" type="button">
-
-                        <div class="court-header">
-
-                            <div>
-                                <h3>CANCHA 01</h3>
-                                <p>Fútbol</p>
-                            </div>
-
-                            <span class="court-status green">
-                                En juego
-                            </span>
-
-                        </div>
-
-                        <div class="court-graphic football">
-
-                            <svg viewBox="0 0 320 180" role="img" aria-label="Cancha de fútbol">
-
-                                <rect width="320" height="180" rx="10" fill="#17633f"/>
-
-                                <g fill="#ffffff" opacity="0.05">
-                                    <rect x="0" width="40" height="180"/>
-                                    <rect x="80" width="40" height="180"/>
-                                    <rect x="160" width="40" height="180"/>
-                                    <rect x="240" width="40" height="180"/>
-                                </g>
-
-                                <g fill="none" stroke="#ffffff" stroke-width="2">
-
-                                    <rect x="15" y="15" width="290" height="150"/>
-                                    <line x1="160" y1="15" x2="160" y2="165"/>
-                                    <circle cx="160" cy="90" r="28"/>
-
-                                    <rect x="15" y="45" width="55" height="90"/>
-                                    <rect x="250" y="45" width="55" height="90"/>
-
-                                    <rect x="15" y="67" width="22" height="46"/>
-                                    <rect x="283" y="67" width="22" height="46"/>
-
-                                    <rect x="5" y="75" width="10" height="30"/>
-                                    <rect x="305" y="75" width="10" height="30"/>
-
-                                    <path d="M70 67 Q95 90 70 113"/>
-                                    <path d="M250 67 Q225 90 250 113"/>
-
-                                </g>
-
-                                <g fill="#ffffff">
-                                    <circle cx="160" cy="90" r="3"/>
-                                    <circle cx="52" cy="90" r="3"/>
-                                    <circle cx="268" cy="90" r="3"/>
-                                </g>
-
-                                <circle class="referee-marker" cx="175" cy="110" r="7" fill="#facc15" stroke="#ffffff" stroke-width="2"/>
-
-                            </svg>
-
-                        </div>
-
-                        <div class="court-details">
-
-                            <span>
-                                <i data-lucide="user-round"></i>
-                                Árbitro 01
-                            </span>
-
-                            <span>
-                                <i data-lucide="clock"></i>
-                                09:00 - 09:45
-                            </span>
-
-                        </div>
-
-                        <div class="court-footer">
-                            <span>Ver información</span>
-                            <i data-lucide="arrow-up-right"></i>
-                        </div>
-
-                    </button>
-
-
-                    <!-- CANCHA 2: BÁSQUETBOL -->
-
-                    <button class="court-card" data-court="2" type="button">
-
-                        <div class="court-header">
-
-                            <div>
-                                <h3>CANCHA 02</h3>
-                                <p>Básquetbol</p>
-                            </div>
-
-                            <span class="court-status orange">
-                                Por comenzar
-                            </span>
-
-                        </div>
-
-                        <div class="court-graphic basketball">
-
-                            <svg viewBox="0 0 320 180" role="img" aria-label="Cancha de básquetbol">
-
-                                <rect width="320" height="180" rx="10" fill="#b77b45"/>
-
-                                <g stroke="#ffffff" stroke-width="2" fill="none">
-
-                                    <rect x="15" y="15" width="290" height="150"/>
-                                    <line x1="160" y1="15" x2="160" y2="165"/>
-                                    <circle cx="160" cy="90" r="25"/>
-
-                                    <rect x="15" y="60" width="60" height="60"/>
-                                    <rect x="245" y="60" width="60" height="60"/>
-
-                                    <circle cx="75" cy="90" r="22"/>
-                                    <circle cx="245" cy="90" r="22"/>
-
-                                    <path d="M15 25 H40 A75 75 0 0 1 40 155 H15"/>
-                                    <path d="M305 25 H280 A75 75 0 0 0 280 155 H305"/>
-
-                                    <line x1="27" y1="77" x2="27" y2="103"/>
-                                    <line x1="293" y1="77" x2="293" y2="103"/>
-
-                                    <circle cx="34" cy="90" r="5"/>
-                                    <circle cx="286" cy="90" r="5"/>
-
-                                </g>
-
-                            </svg>
-
-                        </div>
-
-                        <div class="court-details">
-
-                            <span>
-                                <i data-lucide="user-round"></i>
-                                Árbitro 02
-                            </span>
-
-                            <span>
-                                <i data-lucide="clock"></i>
-                                09:30 - 10:15
-                            </span>
-
-                        </div>
-
-                        <div class="court-footer">
-                            <span>Ver información</span>
-                            <i data-lucide="arrow-up-right"></i>
-                        </div>
-
-                    </button>
-
-
-                    <!-- CANCHA 3: VOLEIBOL -->
-
-                    <button class="court-card" data-court="3" type="button">
-
-                        <div class="court-header">
-
-                            <div>
-                                <h3>CANCHA 03</h3>
-                                <p>Voleibol</p>
-                            </div>
-
-                            <span class="court-status red">
-                                Sin árbitro
-                            </span>
-
-                        </div>
-
-                        <div class="court-graphic volleyball">
-
-                            <svg viewBox="0 0 320 180" role="img" aria-label="Cancha de voleibol">
-
-                                <rect width="320" height="180" rx="10" fill="#175d8a"/>
-
-                                <rect x="25" y="20" width="270" height="140" fill="#ce8b47"/>
-
-                                <g fill="none" stroke="#ffffff" stroke-width="2">
-
-                                    <rect x="25" y="20" width="270" height="140"/>
-                                    <line x1="160" y1="20" x2="160" y2="160"/>
-                                    <line x1="115" y1="20" x2="115" y2="160"/>
-                                    <line x1="205" y1="20" x2="205" y2="160"/>
-
-                                    <line x1="160" y1="5" x2="160" y2="175" stroke-width="5" stroke-dasharray="4 3"/>
-
-                                </g>
-
-                                <circle cx="160" cy="8" r="5" fill="#ffffff"/>
-                                <circle cx="160" cy="172" r="5" fill="#ffffff"/>
-
-                            </svg>
-
-                        </div>
-
-                        <div class="court-details">
-
-                            <span>
-                                <i data-lucide="user-x"></i>
-                                Sin asignar
-                            </span>
-
-                            <span>
-                                <i data-lucide="clock"></i>
-                                10:00 - 10:45
-                            </span>
-
-                        </div>
-
-                        <div class="court-footer">
-                            <span>Ver información</span>
-                            <i data-lucide="arrow-up-right"></i>
-                        </div>
-
-                    </button>
-
-
-                    <!-- CANCHA 4: FÚTBOL -->
-
-                    <button class="court-card" data-court="4" type="button">
-
-                        <div class="court-header">
-
-                            <div>
-                                <h3>CANCHA 04</h3>
-                                <p>Fútbol</p>
-                            </div>
-
-                            <span class="court-status gray">
-                                Disponible
-                            </span>
-
-                        </div>
-
-                        <div class="court-graphic football">
-
-                            <svg viewBox="0 0 320 180" role="img" aria-label="Cancha de fútbol disponible">
-
-                                <rect width="320" height="180" rx="10" fill="#17633f"/>
-
-                                <g fill="#ffffff" opacity="0.05">
-                                    <rect x="0" width="40" height="180"/>
-                                    <rect x="80" width="40" height="180"/>
-                                    <rect x="160" width="40" height="180"/>
-                                    <rect x="240" width="40" height="180"/>
-                                </g>
-
-                                <g fill="none" stroke="#ffffff" stroke-width="2">
-
-                                    <rect x="15" y="15" width="290" height="150"/>
-                                    <line x1="160" y1="15" x2="160" y2="165"/>
-                                    <circle cx="160" cy="90" r="28"/>
-
-                                    <rect x="15" y="45" width="55" height="90"/>
-                                    <rect x="250" y="45" width="55" height="90"/>
-
-                                    <rect x="15" y="67" width="22" height="46"/>
-                                    <rect x="283" y="67" width="22" height="46"/>
-
-                                    <rect x="5" y="75" width="10" height="30"/>
-                                    <rect x="305" y="75" width="10" height="30"/>
-
-                                </g>
-
-                                <circle cx="160" cy="90" r="3" fill="#ffffff"/>
-
-                            </svg>
-
-                        </div>
-
-                        <div class="court-details">
-
-                            <span>
-                                <i data-lucide="user-round"></i>
-                                Sin encuentro
-                            </span>
-
-                            <span>
-                                <i data-lucide="clock"></i>
-                                Sin horario
-                            </span>
-
-                        </div>
-
-                        <div class="court-footer">
-                            <span>Ver información</span>
-                            <i data-lucide="arrow-up-right"></i>
-                        </div>
-
-                    </button>
-
-                </div>
-
-
-                <!-- DETALLE DE LA CANCHA SELECCIONADA -->
+                    <div class="court-legend">
+                        <span><b class="status-dot green"></b> En juego</span>
+                        <span><b class="status-dot orange"></b> Programado</span>
+                        <span><b class="status-dot red"></b> Sin árbitro</span>
+                        <span><b class="status-dot gray"></b> Disponible</span>
+                    </div>
+
+                    <div class="courts-grid" id="courtsGrid">
+                        <!-- CANCHAS GENERADAS POR JAVASCRIPT -->
+                    </div>
+
+                </article>
+
+                <!-- INFORMACIÓN DE LA CANCHA -->
 
                 <article class="panel court-information">
 
                     <div class="panel-header">
-
                         <div>
-                            <span class="eyebrow">ENCUENTRO SELECCIONADO</span>
-                            <h2 id="selectedCourt">Cancha 01 · Fútbol</h2>
+                            <small>CONTROL DEL ENCUENTRO</small>
+                            <h3 id="selectedCourt">Seleccionar cancha</h3>
                         </div>
 
-                        <span class="court-status green" id="selectedStatus">
-                            En juego
+                        <span class="court-status gray" id="selectedStatus">
+                            Disponible
                         </span>
-
                     </div>
 
                     <div class="match-score">
 
                         <div class="team">
-
-                            <div class="team-logo">
+                            <div class="team-icon">
                                 <i data-lucide="shield"></i>
                             </div>
-
-                            <h3 id="teamLocal">Equipo A</h3>
-
+                            <h4 id="teamLocal">—</h4>
+                            <strong id="scoreLocal">0</strong>
                         </div>
 
-                        <div class="score-center">
-
-                            <div class="score">
-                                <span id="scoreLocal">0</span>
-                                <span>:</span>
-                                <span id="scoreVisitante">0</span>
-                            </div>
-
-                            <div class="match-timer" id="matchTimer">
-                                00:00
-                            </div>
-
+                        <div class="match-versus">
+                            <span>VS</span>
+                            <div class="match-timer" id="matchTimer">00:00</div>
                         </div>
 
                         <div class="team">
-
-                            <div class="team-logo">
+                            <div class="team-icon">
                                 <i data-lucide="shield"></i>
                             </div>
-
-                            <h3 id="teamVisitante">Equipo B</h3>
-
+                            <h4 id="teamVisitante">—</h4>
+                            <strong id="scoreVisitante">0</strong>
                         </div>
 
                     </div>
 
-                    <div class="match-information">
+                    <div class="match-details">
 
-                        <div>
-                            <small>ÁRBITRO ASIGNADO</small>
-                            <strong id="selectedReferee">Árbitro 01</strong>
+                        <div class="detail-row">
+                            <i data-lucide="user-round"></i>
+                            <span>Árbitro asignado</span>
+                            <strong id="selectedReferee">—</strong>
                         </div>
 
-                        <div>
-                            <small>CATEGORÍA</small>
-                            <strong id="selectedCategory">Primaria</strong>
+                        <div class="detail-row">
+                            <i data-lucide="layers"></i>
+                            <span>Categoría</span>
+                            <strong id="selectedCategory">—</strong>
                         </div>
 
-                        <div>
-                            <small>HORARIO</small>
-                            <strong id="selectedSchedule">09:00 - 09:45</strong>
+                        <div class="detail-row">
+                            <i data-lucide="clock"></i>
+                            <span>Horario</span>
+                            <strong id="selectedSchedule">—</strong>
                         </div>
 
-                        <div>
-                            <small>JORNADA</small>
-                            <strong id="selectedDate">10 de marzo</strong>
+                        <div class="detail-row">
+                            <i data-lucide="calendar"></i>
+                            <span>Fecha</span>
+                            <strong id="selectedDate">—</strong>
                         </div>
 
                     </div>
 
                     <div class="match-actions">
 
-                        <button class="primary-button" id="assignRefereeBtn">
+                        <button class="btn btn-primary" id="assignRefereeBtn" disabled>
                             <i data-lucide="user-plus"></i>
                             Asignar árbitro
                         </button>
 
-                        <button class="secondary-button" id="startMatchBtn">
+                        <button class="btn btn-success" id="startMatchBtn" disabled>
                             <i data-lucide="play"></i>
                             Iniciar encuentro
                         </button>
 
-                        <button class="secondary-button" id="finishMatchBtn">
-                            <i data-lucide="flag"></i>
-                            Finalizar
+                        <button class="btn btn-secondary" id="finishMatchBtn" disabled>
+                            <i data-lucide="square"></i>
+                            Finalizar encuentro
                         </button>
 
-                        <button class="danger-button" id="reportIncidentBtn">
-                            <i data-lucide="alert-triangle"></i>
+                        <button class="btn btn-danger" id="reportIncidentBtn">
+                            <i data-lucide="triangle-alert"></i>
                             Reportar incidencia
                         </button>
 
@@ -806,623 +430,508 @@
 
                 </article>
 
+            </div>
 
-                <!-- =====================================
-                     GRÁFICAS Y ESTADÍSTICAS
-                ====================================== -->
+            <!-- GRÁFICAS -->
 
-                <div class="section-header">
+            <div class="charts-grid">
 
-                    <div>
-                        <h2>Estadísticas operativas</h2>
-                        <p>Distribución y actividad del personal arbitral.</p>
-                    </div>
-
-                </div>
-
-                <div class="charts-grid">
-
-                    <article class="panel chart-panel">
-
-                        <div class="panel-header">
-
-                            <div>
-                                <h3>Distribución de árbitros</h3>
-                                <p>Estado general del personal</p>
-                            </div>
-
-                            <i data-lucide="chart-pie"></i>
-
-                        </div>
-
-                        <div class="chart-container">
-                            <canvas id="refereesChart"></canvas>
-                        </div>
-
-                        <div class="chart-legend">
-
-                            <div>
-                                <span class="legend-dot green"></span>
-                                En cancha
-                                <strong id="chartActive">12</strong>
-                            </div>
-
-                            <div>
-                                <span class="legend-dot blue"></span>
-                                Disponibles
-                                <strong id="chartAvailable">8</strong>
-                            </div>
-
-                            <div>
-                                <span class="legend-dot orange"></span>
-                                Pendientes
-                                <strong id="chartPending">4</strong>
-                            </div>
-
-                        </div>
-
-                    </article>
-
-                    <article class="panel chart-panel">
-
-                        <div class="panel-header">
-
-                            <div>
-                                <h3>Partidos por jornada</h3>
-                                <p>Programación y cobertura arbitral</p>
-                            </div>
-
-                            <i data-lucide="chart-column"></i>
-
-                        </div>
-
-                        <div class="chart-container">
-                            <canvas id="matchesChart"></canvas>
-                        </div>
-
-                    </article>
-
-                    <article class="panel chart-panel">
-
-                        <div class="panel-header">
-
-                            <div>
-                                <h3>Distribución por disciplina</h3>
-                                <p>Encuentros deportivos</p>
-                            </div>
-
-                            <i data-lucide="chart-bar"></i>
-
-                        </div>
-
-                        <div class="chart-container">
-                            <canvas id="sportsChart"></canvas>
-                        </div>
-
-                    </article>
-
-                </div>
-
-
-                <!-- PRÓXIMOS ENCUENTROS -->
-
-                <article class="panel">
+                <article class="panel chart-card">
 
                     <div class="panel-header">
-
                         <div>
-                            <h2>Próximos encuentros</h2>
-                            <p>Programación de la jornada seleccionada.</p>
+                            <h3>Distribución arbitral</h3>
+                            <p>Estado general de los árbitros</p>
                         </div>
-
-                        <button class="secondary-button" data-go="agenda">
-                            Ver agenda completa
-                        </button>
-
+                        <i data-lucide="chart-pie"></i>
                     </div>
 
-                    <div class="table-responsive">
+                    <div class="chart-container">
+                        <canvas id="refereesChart"></canvas>
+                    </div>
 
-                        <table class="data-table">
+                    <div class="chart-legend">
 
-                            <thead>
-                                <tr>
-                                    <th>Horario</th>
-                                    <th>Disciplina</th>
-                                    <th>Encuentro</th>
-                                    <th>Cancha</th>
-                                    <th>Árbitro</th>
-                                    <th>Estado</th>
-                                </tr>
-                            </thead>
+                        <div>
+                            <span class="status-dot green"></span>
+                            En cancha
+                            <strong id="chartActive">0</strong>
+                        </div>
 
-                            <tbody id="upcomingMatches">
+                        <div>
+                            <span class="status-dot blue"></span>
+                            Disponibles
+                            <strong id="chartAvailable">0</strong>
+                        </div>
 
-                                <tr>
-                                    <td>09:00</td>
-                                    <td>Fútbol</td>
-                                    <td>Equipo A vs. Equipo B</td>
-                                    <td>01</td>
-                                    <td>Árbitro 01</td>
-                                    <td><span class="court-status green">En juego</span></td>
-                                </tr>
-
-                                <tr>
-                                    <td>09:30</td>
-                                    <td>Básquetbol</td>
-                                    <td>Equipo C vs. Equipo D</td>
-                                    <td>02</td>
-                                    <td>Árbitro 02</td>
-                                    <td><span class="court-status orange">Por comenzar</span></td>
-                                </tr>
-
-                                <tr>
-                                    <td>10:00</td>
-                                    <td>Voleibol</td>
-                                    <td>Equipo E vs. Equipo F</td>
-                                    <td>03</td>
-                                    <td>Sin asignar</td>
-                                    <td><span class="court-status red">Pendiente</span></td>
-                                </tr>
-
-                            </tbody>
-
-                        </table>
+                        <div>
+                            <span class="status-dot orange"></span>
+                            Pendientes
+                            <strong id="chartPending">0</strong>
+                        </div>
 
                     </div>
 
                 </article>
 
-            </section>
+                <article class="panel chart-card">
 
-
-            <!-- =====================================
-                 MÓDULO DE CANCHAS
-            ====================================== -->
-
-            <section class="page-section" id="canchas" hidden>
-
-                <div class="section-header">
-
-                    <div>
-                        <h2>Gestión de canchas</h2>
-                        <p>Administra los espacios deportivos del torneo.</p>
-                    </div>
-
-                    <button class="primary-button" id="addCourtBtn">
-                        <i data-lucide="plus"></i>
-                        Registrar cancha
-                    </button>
-
-                </div>
-
-                <div class="courts-grid" id="allCourtsGrid"></div>
-
-            </section>
-
-
-            <!-- =====================================
-                 MÓDULO DE ÁRBITROS
-            ====================================== -->
-
-            <section class="page-section" id="arbitros" hidden>
-
-                <div class="section-header">
-
-                    <div>
-                        <h2>Personal arbitral</h2>
-                        <p>Registro, disponibilidad y control de árbitros.</p>
-                    </div>
-
-                    <button class="primary-button" id="addRefereeBtn">
-                        <i data-lucide="user-plus"></i>
-                        Registrar árbitro
-                    </button>
-
-                </div>
-
-                <div class="panel">
-
-                    <div class="filters">
-
-                        <div class="search-box">
-                            <i data-lucide="search"></i>
-                            <input type="search" id="searchReferee" placeholder="Buscar árbitro..." aria-label="Buscar árbitro">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Cobertura arbitral</h3>
+                            <p>Encuentros por jornada</p>
                         </div>
-
-                        <select id="filterSport" aria-label="Filtrar disciplina">
-                            <option value="">Todas las disciplinas</option>
-                            <option value="Fútbol">Fútbol</option>
-                            <option value="Básquetbol">Básquetbol</option>
-                            <option value="Voleibol">Voleibol</option>
-                        </select>
-
-                        <select id="filterStatus" aria-label="Filtrar estado">
-                            <option value="">Todos los estados</option>
-                            <option value="Disponible">Disponible</option>
-                            <option value="En cancha">En cancha</option>
-                            <option value="Pendiente">Pendiente</option>
-                        </select>
-
+                        <i data-lucide="chart-column"></i>
                     </div>
 
-                    <div class="table-responsive">
-
-                        <table class="data-table">
-
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Nombre</th>
-                                    <th>Disciplina</th>
-                                    <th>Teléfono</th>
-                                    <th>Partidos asignados</th>
-                                    <th>Estado</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-
-                            <tbody id="refereesTable"></tbody>
-
-                        </table>
-
+                    <div class="chart-container">
+                        <canvas id="matchesChart"></canvas>
                     </div>
 
-                </div>
+                </article>
 
-            </section>
+                <article class="panel chart-card">
 
+                    <div class="panel-header">
+                        <div>
+                            <h3>Disciplinas deportivas</h3>
+                            <p>Distribución de encuentros</p>
+                        </div>
+                    </div>
 
-            <!-- =====================================
-                 AGENDA DEPORTIVA
-            ====================================== -->
+                    <div class="chart-container">
+                        <canvas id="sportsChart"></canvas>
+                    </div>
 
-            <section class="page-section" id="agenda" hidden>
+                </article>
 
-                <div class="section-header">
+            </div>
 
+            <!-- PRÓXIMOS ENCUENTROS -->
+
+            <article class="panel">
+
+                <div class="panel-header">
                     <div>
-                        <h2>Agenda deportiva</h2>
-                        <p>Programación de encuentros por jornada.</p>
+                        <h3>Próximos encuentros</h3>
+                        <p>Programación de la jornada seleccionada</p>
                     </div>
 
-                    <button class="primary-button" id="addMatchBtn">
-                        <i data-lucide="calendar-plus"></i>
-                        Registrar partido
+                    <button class="btn btn-secondary" data-go="agenda">
+                        Ver agenda
                     </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Hora</th>
+                                <th>Disciplina</th>
+                                <th>Encuentro</th>
+                                <th>Cancha</th>
+                                <th>Árbitro</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="upcomingMatches"></tbody>
+                    </table>
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- =========================================
+             CANCHAS
+        ========================================== -->
+
+        <section class="page-section" id="canchas" hidden>
+
+            <div class="section-header">
+                <div>
+                    <h2>Canchas deportivas</h2>
+                    <p>Administración de espacios deportivos.</p>
+                </div>
+
+                <button class="btn btn-primary" id="addCourtBtn">
+                    <i data-lucide="plus"></i>
+                    Registrar cancha
+                </button>
+            </div>
+
+            <div class="courts-grid" id="allCourtsGrid"></div>
+
+        </section>
+
+        <!-- =========================================
+             ÁRBITROS
+        ========================================== -->
+
+        <section class="page-section" id="arbitros" hidden>
+
+            <div class="section-header">
+                <div>
+                    <h2>Gestión de árbitros</h2>
+                    <p>Registro, disponibilidad y seguimiento del personal.</p>
+                </div>
+
+                <button class="btn btn-primary" id="addRefereeBtn">
+                    <i data-lucide="user-plus"></i>
+                    Registrar árbitro
+                </button>
+            </div>
+
+            <article class="panel">
+
+                <div class="filters">
+
+                    <input type="search" id="searchReferee"
+                           placeholder="Buscar árbitro..." aria-label="Buscar árbitro">
+
+                    <select id="filterSport" aria-label="Filtrar disciplina">
+                        <option value="">Todas las disciplinas</option>
+                        <option>Fútbol</option>
+                        <option>Básquetbol</option>
+                        <option>Voleibol</option>
+                    </select>
+
+                    <select id="filterStatus" aria-label="Filtrar estado">
+                        <option value="">Todos los estados</option>
+                        <option>Disponible</option>
+                        <option>En cancha</option>
+                        <option>Pendiente</option>
+                    </select>
 
                 </div>
 
-                <div class="panel">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Disciplina</th>
+                                <th>Teléfono</th>
+                                <th>Asignaciones</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="refereesTable"></tbody>
+                    </table>
+                </div>
 
-                    <div class="filters">
+            </article>
 
-                        <input type="date" id="agendaDate" min="2027-03-10" max="2027-03-13" value="2027-03-10" aria-label="Fecha de la agenda">
+        </section>
 
-                        <select id="agendaSport" aria-label="Disciplina">
-                            <option value="">Todas las disciplinas</option>
-                            <option value="Fútbol">Fútbol</option>
-                            <option value="Básquetbol">Básquetbol</option>
-                            <option value="Voleibol">Voleibol</option>
-                        </select>
+        <!-- =========================================
+             AGENDA
+        ========================================== -->
 
-                    </div>
+        <section class="page-section" id="agenda" hidden>
 
-                    <div class="table-responsive">
+            <div class="section-header">
+                <div>
+                    <h2>Agenda deportiva</h2>
+                    <p>Programación de encuentros y horarios.</p>
+                </div>
 
-                        <table class="data-table">
+                <button class="btn btn-primary" id="addMatchBtn">
+                    <i data-lucide="calendar-plus"></i>
+                    Nuevo encuentro
+                </button>
+            </div>
 
-                            <thead>
-                                <tr>
-                                    <th>Fecha</th>
-                                    <th>Inicio</th>
-                                    <th>Fin</th>
-                                    <th>Disciplina</th>
-                                    <th>Categoría</th>
-                                    <th>Encuentro</th>
-                                    <th>Cancha</th>
-                                    <th>Árbitro</th>
-                                    <th>Estado</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
+            <article class="panel">
 
-                            <tbody id="agendaTable"></tbody>
+                <div class="filters">
 
-                        </table>
+                    <select id="agendaDate" aria-label="Seleccionar jornada">
+                        <option value="">Todas las jornadas</option>
+                        <option value="2027-03-10">10 de marzo</option>
+                        <option value="2027-03-11">11 de marzo</option>
+                        <option value="2027-03-12">12 de marzo</option>
+                        <option value="2027-03-13">13 de marzo</option>
+                    </select>
 
-                    </div>
+                    <select id="agendaSport" aria-label="Seleccionar disciplina">
+                        <option value="">Todas las disciplinas</option>
+                        <option>Fútbol</option>
+                        <option>Básquetbol</option>
+                        <option>Voleibol</option>
+                    </select>
 
                 </div>
 
-            </section>
-
-
-            <!-- =====================================
-                 ASIGNACIONES
-            ====================================== -->
-
-            <section class="page-section" id="asignaciones" hidden>
-
-                <div class="section-header">
-
-                    <div>
-                        <h2>Asignaciones arbitrales</h2>
-                        <p>Distribución del personal por cancha y horario.</p>
-                    </div>
-
-                    <button class="primary-button" id="createAssignmentBtn">
-                        <i data-lucide="plus"></i>
-                        Nueva asignación
-                    </button>
-
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Inicio</th>
+                                <th>Fin</th>
+                                <th>Disciplina</th>
+                                <th>Categoría</th>
+                                <th>Encuentro</th>
+                                <th>Cancha</th>
+                                <th>Árbitro</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="agendaTable"></tbody>
+                    </table>
                 </div>
 
-                <div class="panel">
+            </article>
 
-                    <div class="table-responsive">
+        </section>
 
-                        <table class="data-table">
+        <!-- =========================================
+             ASIGNACIONES
+        ========================================== -->
 
-                            <thead>
-                                <tr>
-                                    <th>Árbitro</th>
-                                    <th>Disciplina</th>
-                                    <th>Cancha</th>
-                                    <th>Fecha</th>
-                                    <th>Horario</th>
-                                    <th>Confirmación</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
+        <section class="page-section" id="asignaciones" hidden>
 
-                            <tbody id="assignmentsTable"></tbody>
-
-                        </table>
-
-                    </div>
-
+            <div class="section-header">
+                <div>
+                    <h2>Asignaciones arbitrales</h2>
+                    <p>Distribución de árbitros por encuentro.</p>
                 </div>
 
-            </section>
+                <button class="btn btn-primary" id="createAssignmentBtn">
+                    <i data-lucide="plus"></i>
+                    Nueva asignación
+                </button>
+            </div>
 
+            <article class="panel">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Árbitro</th>
+                                <th>Disciplina</th>
+                                <th>Cancha</th>
+                                <th>Fecha</th>
+                                <th>Horario</th>
+                                <th>Confirmación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assignmentsTable"></tbody>
+                    </table>
+                </div>
+            </article>
 
-            <!-- =====================================
-                 RESULTADOS
-            ====================================== -->
+        </section>
 
-            <section class="page-section" id="resultados" hidden>
+        <!-- =========================================
+             RESULTADOS
+        ========================================== -->
 
-                <div class="section-header">
+        <section class="page-section" id="resultados" hidden>
 
-                    <div>
-                        <h2>Resultados deportivos</h2>
-                        <p>Consulta y registro de marcadores finales.</p>
-                    </div>
-
-                    <button class="primary-button" id="addResultBtn">
-                        <i data-lucide="trophy"></i>
-                        Registrar resultado
-                    </button>
-
+            <div class="section-header">
+                <div>
+                    <h2>Resultados deportivos</h2>
+                    <p>Consulta de marcadores finales.</p>
                 </div>
 
-                <div class="panel">
+                <button class="btn btn-primary" id="addResultBtn">
+                    <i data-lucide="trophy"></i>
+                    Registrar resultado
+                </button>
+            </div>
 
-                    <div class="table-responsive">
+            <article class="panel">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Disciplina</th>
+                                <th>Local</th>
+                                <th>Marcador</th>
+                                <th>Visitante</th>
+                                <th>Árbitro</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTable"></tbody>
+                    </table>
+                </div>
+            </article>
 
-                        <table class="data-table">
+        </section>
 
-                            <thead>
-                                <tr>
-                                    <th>Fecha</th>
-                                    <th>Disciplina</th>
-                                    <th>Equipo local</th>
-                                    <th>Marcador</th>
-                                    <th>Equipo visitante</th>
-                                    <th>Árbitro</th>
-                                    <th>Estado</th>
-                                </tr>
-                            </thead>
+        <!-- =========================================
+             INCIDENCIAS
+        ========================================== -->
 
-                            <tbody id="resultsTable"></tbody>
+        <section class="page-section" id="incidencias" hidden>
 
-                        </table>
-
-                    </div>
-
+            <div class="section-header">
+                <div>
+                    <h2>Control de incidencias</h2>
+                    <p>Registro y seguimiento de situaciones operativas.</p>
                 </div>
 
-            </section>
+                <button class="btn btn-primary" id="addIncidentBtn">
+                    <i data-lucide="plus"></i>
+                    Nueva incidencia
+                </button>
+            </div>
 
+            <article class="panel">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Folio</th>
+                                <th>Fecha</th>
+                                <th>Cancha</th>
+                                <th>Tipo</th>
+                                <th>Descripción</th>
+                                <th>Prioridad</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="incidentsTable"></tbody>
+                    </table>
+                </div>
+            </article>
 
-            <!-- =====================================
-                 INCIDENCIAS
-            ====================================== -->
+        </section>
 
-            <section class="page-section" id="incidencias" hidden>
+        <!-- =========================================
+             REPORTES
+        ========================================== -->
 
-                <div class="section-header">
+        <section class="page-section" id="reportes" hidden>
 
-                    <div>
-                        <h2>Control de incidencias</h2>
-                        <p>Seguimiento de situaciones durante el torneo.</p>
-                    </div>
-
-                    <button class="danger-button" id="addIncidentBtn">
-                        <i data-lucide="alert-triangle"></i>
-                        Nueva incidencia
-                    </button>
-
+            <div class="section-header">
+                <div>
+                    <h2>Estadísticas y reportes</h2>
+                    <p>Indicadores de desempeño y cobertura arbitral.</p>
                 </div>
 
-                <div class="panel">
+                <button class="btn btn-primary" id="exportReportBtn">
+                    <i data-lucide="download"></i>
+                    Exportar reporte CSV
+                </button>
+            </div>
 
-                    <div class="table-responsive">
+            <div class="charts-grid">
 
-                        <table class="data-table">
-
-                            <thead>
-                                <tr>
-                                    <th>Folio</th>
-                                    <th>Fecha</th>
-                                    <th>Cancha</th>
-                                    <th>Tipo</th>
-                                    <th>Descripción</th>
-                                    <th>Prioridad</th>
-                                    <th>Estado</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-
-                            <tbody id="incidentsTable"></tbody>
-
-                        </table>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- =====================================
-                 REPORTES
-            ====================================== -->
-
-            <section class="page-section" id="reportes" hidden>
-
-                <div class="section-header">
-
-                    <div>
-                        <h2>Reportes y estadísticas</h2>
-                        <p>Información para el comité organizador.</p>
-                    </div>
-
-                    <button class="primary-button" id="exportReportBtn">
-                        <i data-lucide="download"></i>
-                        Exportar reporte
-                    </button>
-
-                </div>
-
-                <div class="charts-grid">
-
-                    <article class="panel chart-panel">
-
+                <article class="panel chart-card">
+                    <div class="panel-header">
                         <h3>Carga de trabajo arbitral</h3>
-
-                        <div class="chart-container">
-                            <canvas id="workloadChart"></canvas>
-                        </div>
-
-                    </article>
-
-                    <article class="panel chart-panel">
-
-                        <h3>Incidencias por jornada</h3>
-
-                        <div class="chart-container">
-                            <canvas id="incidentsChart"></canvas>
-                        </div>
-
-                    </article>
-
-                </div>
-
-            </section>
-
-
-            <!-- =====================================
-                 CONFIGURACIÓN
-            ====================================== -->
-
-            <section class="page-section" id="configuracion" hidden>
-
-                <div class="section-header">
-
-                    <div>
-                        <h2>Configuración general</h2>
-                        <p>Personalización del centro de operaciones.</p>
                     </div>
 
+                    <div class="chart-container">
+                        <canvas id="workloadChart"></canvas>
+                    </div>
+                </article>
+
+                <article class="panel chart-card">
+                    <div class="panel-header">
+                        <h3>Incidencias por jornada</h3>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="incidentsChart"></canvas>
+                    </div>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- =========================================
+             CONFIGURACIÓN
+        ========================================== -->
+
+        <section class="page-section" id="configuracion" hidden>
+
+            <div class="section-header">
+                <div>
+                    <h2>Configuración del sistema</h2>
+                    <p>Información general del torneo.</p>
                 </div>
+            </div>
 
-                <div class="panel">
+            <article class="panel">
 
-                    <form id="settingsForm">
+                <form id="settingsForm">
 
-                        <div class="form-grid">
+                    <div class="form-grid">
 
-                            <label>
-                                Nombre del torneo
-                                <input type="text" name="tournament" value="Torneo Motolinía 2027" required>
-                            </label>
+                        <label>
+                            Nombre del torneo
+                            <input type="text" name="tournament"
+                                   value="Torneo Motolinía 2027" required>
+                        </label>
 
-                            <label>
-                                Sede
-                                <input type="text" name="venue" value="Deportivo Juventud" required>
-                            </label>
+                        <label>
+                            Sede deportiva
+                            <input type="text" name="venue"
+                                   value="Deportivo Juventud" required>
+                        </label>
 
-                            <label>
-                                Fecha de inicio
-                                <input type="date" name="startDate" value="2027-03-10" required>
-                            </label>
+                        <label>
+                            Fecha de inicio
+                            <input type="date" name="startDate"
+                                   value="2027-03-10" readonly>
+                        </label>
 
-                            <label>
-                                Fecha de finalización
-                                <input type="date" name="endDate" value="2027-03-13" required>
-                            </label>
+                        <label>
+                            Fecha de finalización
+                            <input type="date" name="endDate"
+                                   value="2027-03-13" readonly>
+                        </label>
 
-                        </div>
+                    </div>
 
-                        <button class="primary-button" type="submit">
-                            <i data-lucide="save"></i>
-                            Guardar configuración
-                        </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i data-lucide="save"></i>
+                        Guardar configuración
+                    </button>
 
-                    </form>
+                </form>
 
-                </div>
+            </article>
 
-            </section>
+        </section>
 
+        <footer class="main-footer">
+            <p>Universidad Motolinía del Pedregal · Torneo 2027</p>
+            <span>Referee Control System | V.1.0</span>
+        </footer>
 
-            <!-- PIE DE PÁGINA -->
+    </main>
 
-            <footer class="main-footer">
+</div>
 
-                <p>
-                    © 2027 Universidad Motolinía del Pedregal.
-                    Centro de Gestión Arbitral.
-                </p>
+<!-- =============================================
+     MODAL: REGISTRAR ÁRBITRO
+============================================== -->
 
-                <span>Referee Control · V1.0</span>
+<dialog class="modal" id="refereeModal">
 
-            </footer>
-
-        </main>
-
+    <div class="modal-header">
+        <h2>Registrar árbitro</h2>
+        <button type="button" class="icon-button" data-close="refereeModal" aria-label="Cerrar">
+            <i data-lucide="x"></i>
+        </button>
     </div>
 
+    <form id="refereeForm">
 
-    <!-- =====================================
-         MODAL: REGISTRO DE ÁRBITROS
-    ====================================== -->
-
-    <dialog class="modal" id="refereeModal">
-
-        <div class="modal-header">
-
-            <h2>Registrar árbitro</h2>
-
-            <button class="icon-button" data-close="refereeModal" aria-label="Cerrar">
-                <i data-lucide="x"></i>
-            </button>
-
-        </div>
-
-        <form id="refereeForm">
+        <div class="form-grid">
 
             <label>
                 Nombre completo
@@ -1453,120 +962,118 @@
                 Estado
                 <select name="estado">
                     <option>Disponible</option>
-                    <option>En cancha</option>
                     <option>Pendiente</option>
                 </select>
             </label>
 
-            <fieldset>
+        </div>
 
-                <legend>Disponibilidad</legend>
+        <fieldset class="availability-grid">
 
-                <label>
-                    <input type="checkbox" name="disponibilidad" value="2027-03-10">
-                    10 de marzo
-                </label>
+            <legend>Disponibilidad por jornada</legend>
 
-                <label>
-                    <input type="checkbox" name="disponibilidad" value="2027-03-11">
-                    11 de marzo
-                </label>
+            <label>
+                <input type="checkbox" name="disponibilidad" value="2027-03-10">
+                10 de marzo
+            </label>
 
-                <label>
-                    <input type="checkbox" name="disponibilidad" value="2027-03-12">
-                    12 de marzo
-                </label>
+            <label>
+                <input type="checkbox" name="disponibilidad" value="2027-03-11">
+                11 de marzo
+            </label>
 
-                <label>
-                    <input type="checkbox" name="disponibilidad" value="2027-03-13">
-                    13 de marzo
-                </label>
+            <label>
+                <input type="checkbox" name="disponibilidad" value="2027-03-12">
+                12 de marzo
+            </label>
 
-            </fieldset>
+            <label>
+                <input type="checkbox" name="disponibilidad" value="2027-03-13">
+                13 de marzo
+            </label>
 
-            <button class="primary-button" type="submit">
+        </fieldset>
+
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-close="refereeModal">
+                Cancelar
+            </button>
+
+            <button type="submit" class="btn btn-primary">
                 Guardar árbitro
             </button>
-
-        </form>
-
-    </dialog>
-
-
-    <!-- =====================================
-         MODAL: ASIGNACIÓN ARBITRAL
-    ====================================== -->
-
-    <dialog class="modal" id="assignmentModal">
-
-        <div class="modal-header">
-
-            <h2>Nueva asignación arbitral</h2>
-
-            <button class="icon-button" data-close="assignmentModal" aria-label="Cerrar">
-                <i data-lucide="x"></i>
-            </button>
-
         </div>
 
-        <form id="assignmentForm">
+    </form>
 
-            <label>
-                Seleccionar partido
-                <select name="partido" id="assignmentMatch" required>
-                    <option value="">Seleccionar partido</option>
-                </select>
-            </label>
+</dialog>
 
-            <label>
-                Seleccionar árbitro
-                <select name="arbitro" id="assignmentReferee" required>
-                    <option value="">Seleccionar árbitro</option>
-                </select>
-            </label>
+<!-- =============================================
+     MODAL: REGISTRAR CANCHA
+============================================== -->
 
-            <label>
-                Función arbitral
-                <select name="funcion">
-                    <option>Árbitro principal</option>
-                    <option>Árbitro auxiliar</option>
-                    <option>Árbitro de mesa</option>
-                </select>
-            </label>
+<dialog class="modal" id="courtModal">
 
-            <label>
-                Observaciones
-                <textarea name="observaciones" rows="3"></textarea>
-            </label>
+    <div class="modal-header">
+        <h2>Registrar cancha</h2>
 
-            <div class="form-alert" id="assignmentAlert" role="alert" hidden></div>
+        <button type="button" class="icon-button" data-close="courtModal" aria-label="Cerrar">
+            <i data-lucide="x"></i>
+        </button>
+    </div>
 
-            <button class="primary-button" type="submit">
-                Confirmar asignación
+    <form id="courtForm">
+
+        <label>
+            Nombre de la cancha
+            <input type="text" name="nombre" placeholder="Cancha 05" required>
+        </label>
+
+        <label>
+            Disciplina
+            <select name="disciplina" required>
+                <option>Fútbol</option>
+                <option>Básquetbol</option>
+                <option>Voleibol</option>
+            </select>
+        </label>
+
+        <label>
+            Ubicación
+            <input type="text" name="ubicacion">
+        </label>
+
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-close="courtModal">
+                Cancelar
             </button>
 
-        </form>
-
-    </dialog>
-
-
-    <!-- =====================================
-         MODAL: REGISTRO DE PARTIDO
-    ====================================== -->
-
-    <dialog class="modal" id="matchModal">
-
-        <div class="modal-header">
-
-            <h2>Registrar encuentro</h2>
-
-            <button class="icon-button" data-close="matchModal" aria-label="Cerrar">
-                <i data-lucide="x"></i>
+            <button type="submit" class="btn btn-primary">
+                Guardar cancha
             </button>
-
         </div>
 
-        <form id="matchForm">
+    </form>
+
+</dialog>
+
+<!-- =============================================
+     MODAL: NUEVO ENCUENTRO
+============================================== -->
+
+<dialog class="modal" id="matchModal">
+
+    <div class="modal-header">
+        <h2>Programar encuentro</h2>
+
+        <button type="button" class="icon-button" data-close="matchModal" aria-label="Cerrar">
+            <i data-lucide="x"></i>
+        </button>
+    </div>
+
+    <form id="matchForm">
+
+        <div class="form-grid">
 
             <label>
                 Disciplina
@@ -1580,7 +1087,7 @@
             <label>
                 Categoría
                 <select name="categoria" required>
-                    <option>Kínder</option>
+                    <option>Preescolar</option>
                     <option>Primaria</option>
                     <option>Secundaria</option>
                     <option>Preparatoria</option>
@@ -1606,216 +1113,241 @@
 
             <label>
                 Fecha
-                <input type="date" name="fecha" min="2027-03-10" max="2027-03-13" required>
+                <input type="date" name="fecha"
+                       min="2027-03-10" max="2027-03-13" required>
             </label>
 
-            <div class="form-grid">
+            <label>
+                Hora de inicio
+                <input type="time" name="inicio" required>
+            </label>
 
-                <label>
-                    Hora de inicio
-                    <input type="time" name="inicio" required>
-                </label>
-
-                <label>
-                    Hora de finalización
-                    <input type="time" name="fin" required>
-                </label>
-
-            </div>
-
-            <button class="primary-button" type="submit">
-                Registrar encuentro
-            </button>
-
-        </form>
-
-    </dialog>
-
-
-    <!-- =====================================
-         MODAL: REGISTRO DE CANCHA
-    ====================================== -->
-
-    <dialog class="modal" id="courtModal">
-
-        <div class="modal-header">
-
-            <h2>Registrar cancha</h2>
-
-            <button class="icon-button" data-close="courtModal" aria-label="Cerrar">
-                <i data-lucide="x"></i>
-            </button>
+            <label>
+                Hora de finalización
+                <input type="time" name="fin" required>
+            </label>
 
         </div>
 
-        <form id="courtForm">
-
-            <label>
-                Nombre o número de cancha
-                <input type="text" name="nombre" required>
-            </label>
-
-            <label>
-                Disciplina
-                <select name="disciplina" required>
-                    <option>Fútbol</option>
-                    <option>Básquetbol</option>
-                    <option>Voleibol</option>
-                </select>
-            </label>
-
-            <label>
-                Ubicación
-                <input type="text" name="ubicacion">
-            </label>
-
-            <button class="primary-button" type="submit">
-                Guardar cancha
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-close="matchModal">
+                Cancelar
             </button>
 
-        </form>
-
-    </dialog>
-
-
-    <!-- =====================================
-         MODAL: RESULTADOS
-    ====================================== -->
-
-    <dialog class="modal" id="resultModal">
-
-        <div class="modal-header">
-
-            <h2>Registrar resultado</h2>
-
-            <button class="icon-button" data-close="resultModal" aria-label="Cerrar">
-                <i data-lucide="x"></i>
+            <button type="submit" class="btn btn-primary">
+                Programar encuentro
             </button>
+        </div>
+
+    </form>
+
+</dialog>
+
+<!-- =============================================
+     MODAL: ASIGNACIÓN ARBITRAL
+============================================== -->
+
+<dialog class="modal" id="assignmentModal">
+
+    <div class="modal-header">
+        <h2>Nueva asignación arbitral</h2>
+
+        <button type="button" class="icon-button" data-close="assignmentModal" aria-label="Cerrar">
+            <i data-lucide="x"></i>
+        </button>
+    </div>
+
+    <form id="assignmentForm">
+
+        <label>
+            Seleccionar partido
+            <select name="partido" id="assignmentMatch" required>
+                <option value="">Seleccionar partido</option>
+            </select>
+        </label>
+
+        <label>
+            Seleccionar árbitro
+            <select name="arbitro" id="assignmentReferee" required>
+                <option value="">Seleccionar árbitro</option>
+            </select>
+        </label>
+
+        <label>
+            Función arbitral
+            <select name="funcion">
+                <option>Árbitro principal</option>
+                <option>Árbitro auxiliar</option>
+                <option>Juez de línea</option>
+                <option>Oficial de mesa</option>
+            </select>
+        </label>
+
+        <label>
+            Observaciones
+            <textarea name="observaciones" rows="4"></textarea>
+        </label>
+
+        <div class="alert alert-danger" id="assignmentAlert" role="alert" hidden></div>
+
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-close="assignmentModal">
+                Cancelar
+            </button>
+
+            <button type="submit" class="btn btn-primary">
+                Confirmar asignación
+            </button>
+        </div>
+
+    </form>
+
+</dialog>
+
+<!-- =============================================
+     MODAL: RESULTADOS
+============================================== -->
+
+<dialog class="modal" id="resultModal">
+
+    <div class="modal-header">
+        <h2>Registrar resultado</h2>
+
+        <button type="button" class="icon-button" data-close="resultModal" aria-label="Cerrar">
+            <i data-lucide="x"></i>
+        </button>
+    </div>
+
+    <form id="resultForm">
+
+        <label>
+            Seleccionar encuentro
+            <select name="partido" id="resultMatch" required>
+                <option value="">Seleccionar encuentro</option>
+            </select>
+        </label>
+
+        <div class="form-grid">
+
+            <label>
+                Marcador local
+                <input type="number" name="local" min="0" step="1" value="0" required>
+            </label>
+
+            <label>
+                Marcador visitante
+                <input type="number" name="visitante" min="0" step="1" value="0" required>
+            </label>
 
         </div>
 
-        <form id="resultForm">
+        <label>
+            Observaciones
+            <textarea name="observaciones" rows="4"></textarea>
+        </label>
 
-            <label>
-                Encuentro
-                <select name="partido" id="resultMatch" required>
-                    <option value="">Seleccionar encuentro</option>
-                </select>
-            </label>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-close="resultModal">
+                Cancelar
+            </button>
 
-            <div class="form-grid">
-
-                <label>
-                    Marcador local
-                    <input type="number" name="local" min="0" required>
-                </label>
-
-                <label>
-                    Marcador visitante
-                    <input type="number" name="visitante" min="0" required>
-                </label>
-
-            </div>
-
-            <label>
-                Observaciones
-                <textarea name="observaciones" rows="3"></textarea>
-            </label>
-
-            <button class="primary-button" type="submit">
+            <button type="submit" class="btn btn-primary">
                 Guardar resultado
             </button>
-
-        </form>
-
-    </dialog>
-
-
-    <!-- =====================================
-         MODAL: INCIDENCIAS
-    ====================================== -->
-
-    <dialog class="modal" id="incidentModal">
-
-        <div class="modal-header">
-
-            <h2>Reportar incidencia</h2>
-
-            <button class="icon-button" data-close="incidentModal" aria-label="Cerrar">
-                <i data-lucide="x"></i>
-            </button>
-
         </div>
 
-        <form id="incidentForm">
+    </form>
 
-            <label>
-                Cancha
-                <select name="cancha" id="incidentCourt" required>
-                    <option value="">Seleccionar cancha</option>
-                </select>
-            </label>
+</dialog>
 
-            <label>
-                Tipo de incidencia
-                <select name="tipo" required>
-                    <option>Retraso de partido</option>
-                    <option>Ausencia de árbitro</option>
-                    <option>Sustitución arbitral</option>
-                    <option>Conflicto deportivo</option>
-                    <option>Suspensión de encuentro</option>
-                    <option>Otra incidencia</option>
-                </select>
-            </label>
+<!-- =============================================
+     MODAL: INCIDENCIAS
+============================================== -->
 
-            <label>
-                Prioridad
-                <select name="prioridad">
-                    <option>Baja</option>
-                    <option>Media</option>
-                    <option>Alta</option>
-                    <option>Urgente</option>
-                </select>
-            </label>
+<dialog class="modal" id="incidentModal">
 
-            <label>
-                Descripción
-                <textarea name="descripcion" rows="5" required></textarea>
-            </label>
+    <div class="modal-header">
+        <h2>Reportar incidencia</h2>
 
-            <button class="danger-button" type="submit">
+        <button type="button" class="icon-button" data-close="incidentModal" aria-label="Cerrar">
+            <i data-lucide="x"></i>
+        </button>
+    </div>
+
+    <form id="incidentForm">
+
+        <label>
+            Cancha
+            <select name="cancha" id="incidentCourt" required>
+                <option value="">Seleccionar cancha</option>
+            </select>
+        </label>
+
+        <label>
+            Tipo de incidencia
+            <select name="tipo" required>
+                <option>Retraso de encuentro</option>
+                <option>Ausencia de árbitro</option>
+                <option>Conflicto deportivo</option>
+                <option>Lesión</option>
+                <option>Problema de instalaciones</option>
+                <option>Condiciones climáticas</option>
+                <option>Otra incidencia</option>
+            </select>
+        </label>
+
+        <label>
+            Prioridad
+            <select name="prioridad">
+                <option>Baja</option>
+                <option>Media</option>
+                <option>Alta</option>
+                <option>Urgente</option>
+            </select>
+        </label>
+
+        <label>
+            Descripción
+            <textarea name="descripcion" rows="5" required></textarea>
+        </label>
+
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-close="incidentModal">
+                Cancelar
+            </button>
+
+            <button type="submit" class="btn btn-primary">
                 Registrar incidencia
             </button>
-
-        </form>
-
-    </dialog>
-
-
-    <!-- PANEL DE NOTIFICACIONES -->
-
-    <dialog class="modal" id="notificationsModal">
-
-        <div class="modal-header">
-
-            <h2>Notificaciones</h2>
-
-            <button class="icon-button" data-close="notificationsModal" aria-label="Cerrar">
-                <i data-lucide="x"></i>
-            </button>
-
         </div>
 
-        <div id="notificationsList">
-            <p>No hay notificaciones nuevas.</p>
-        </div>
+    </form>
 
-    </dialog>
+</dialog>
 
+<!-- =============================================
+     MODAL: NOTIFICACIONES
+============================================== -->
 
-    <!-- MENSAJES DEL SISTEMA -->
+<dialog class="modal" id="notificationsModal">
 
-    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+    <div class="modal-header">
+        <h2>Notificaciones del sistema</h2>
+
+        <button type="button" class="icon-button" data-close="notificationsModal" aria-label="Cerrar">
+            <i data-lucide="x"></i>
+        </button>
+    </div>
+
+    <div id="notificationsList">
+        <p>No hay notificaciones nuevas.</p>
+    </div>
+
+</dialog>
+
+<!-- MENSAJES DEL SISTEMA -->
+
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
 </body>
 </html>
