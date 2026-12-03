@@ -1801,7 +1801,54 @@ function actualizarBotonPantalla() {
 }
 
 
+
 async function alternarMarcadorCompleto() {
+
+    const panel = document.getElementById("scoreboardPanel");
+
+    if (!panel) {
+        alert("No se encontró el contenedor del marcador.");
+        return;
+    }
+
+    const ampliado = panel.classList.contains(
+        "scoreboard-fullscreen"
+    );
+
+    if (ampliado) {
+
+        panel.classList.remove("scoreboard-fullscreen");
+
+        document.body.style.overflow = "";
+
+        if (document.fullscreenElement) {
+            await document.exitFullscreen().catch(() => {});
+        }
+
+    } else {
+
+        panel.classList.add("scoreboard-fullscreen");
+
+        document.body.style.overflow = "hidden";
+
+        try {
+
+            if (panel.requestFullscreen) {
+                await panel.requestFullscreen();
+            }
+
+        } catch (error) {
+
+            console.log("Modo ampliado alternativo activado.");
+
+        }
+
+    }
+
+    actualizarBotonPantalla();
+
+}
+
 
     const panel = $("scoreboardPanel");
 
