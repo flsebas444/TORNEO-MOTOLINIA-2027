@@ -25,9 +25,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet">
 
-    <!-- ARCHIVO CSS PRINCIPAL -->
+    <!-- ESTILOS CSS -->
 
-    <link rel="stylesheet" href="./estilos.css?v=3">
+    <link rel="stylesheet" href="./estilos.css?v=4">
 
     <!-- ICONOS -->
 
@@ -39,9 +39,9 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
             defer></script>
 
-    <!-- JAVASCRIPT PRINCIPAL -->
+    <!-- JAVASCRIPT -->
 
-    <script src="./script.js?v=3" defer></script>
+    <script src="./script.js?v=4" defer></script>
 
 </head>
 
@@ -49,9 +49,9 @@
 
 <div class="app-container">
 
-    <!-- =============================================
+    <!-- =========================================
          MENÚ LATERAL
-    ============================================== -->
+    ========================================== -->
 
     <aside class="sidebar" id="sidebar">
 
@@ -202,9 +202,9 @@
     </aside>
 
 
-    <!-- =============================================
+    <!-- =========================================
          CONTENIDO PRINCIPAL
-    ============================================== -->
+    ========================================== -->
 
     <main class="main-content">
 
@@ -255,7 +255,9 @@
 
                         <small>HORA CDMX</small>
 
-                        <strong id="reloj">00:00:00</strong>
+                        <strong id="reloj">
+                            00:00:00
+                        </strong>
 
                     </div>
 
@@ -376,7 +378,7 @@
             </div>
 
 
-            <!-- INDICADORES -->
+            <!-- INDICADORES GENERALES -->
 
             <div class="stats-grid">
 
@@ -479,9 +481,13 @@
             </div>
 
 
-            <!-- MAPA OPERATIVO -->
+            <!-- =====================================
+                 MAPA OPERATIVO Y MARCADOR
+            ====================================== -->
 
             <div class="operations-grid">
+
+                <!-- MAPA DE CANCHAS -->
 
                 <article class="panel">
 
@@ -532,7 +538,8 @@
 
                     </div>
 
-                    <div class="courts-grid" id="courtsGrid">
+                    <div class="courts-grid"
+                         id="courtsGrid">
 
                         <p class="empty-state">
                             Cargando canchas deportivas...
@@ -543,9 +550,39 @@
                 </article>
 
 
-                <!-- CONTROL DE CANCHA -->
+                <!-- =================================
+                     NUEVO MARCADOR DEPORTIVO
+                ================================== -->
 
-                <article class="panel court-information">
+                <article class="panel court-information"
+                         id="scoreboardPanel">
+
+                    <!-- BARRA DE PANTALLA COMPLETA -->
+
+                    <div class="scoreboard-toolbar">
+
+                        <span class="scoreboard-brand">
+                            REFEREE CONTROL | MOTOLINÍA 2027
+                        </span>
+
+                        <button type="button"
+                                id="expandScoreboardBtn"
+                                class="scoreboard-expand"
+                                aria-expanded="false"
+                                aria-controls="scoreboardPanel">
+
+                            <i data-lucide="maximize"></i>
+
+                            <span id="expandScoreboardText">
+                                Pantalla completa
+                            </span>
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- INFORMACIÓN DEL ENCUENTRO -->
 
                     <div class="panel-header">
 
@@ -570,17 +607,51 @@
 
                     </div>
 
+
+                    <!-- MARCADOR PRINCIPAL -->
+
                     <div class="match-score">
+
+                        <!-- EQUIPO LOCAL -->
 
                         <div class="team">
 
                             <div class="team-logo">
+
                                 <i data-lucide="shield"></i>
+
                             </div>
 
                             <h3 id="teamLocal">—</h3>
 
+                            <div class="score-controls">
+
+                                <button type="button"
+                                        data-score="local"
+                                        data-delta="-1"
+                                        aria-label="Restar punto local"
+                                        disabled>
+
+                                    −
+
+                                </button>
+
+                                <button type="button"
+                                        data-score="local"
+                                        data-delta="1"
+                                        aria-label="Sumar punto local"
+                                        disabled>
+
+                                    +1
+
+                                </button>
+
+                            </div>
+
                         </div>
+
+
+                        <!-- PUNTUACIÓN Y CRONÓMETRO -->
 
                         <div class="score-center">
 
@@ -595,7 +666,8 @@
                             </div>
 
                             <div class="match-timer"
-                                 id="matchTimer">
+                                 id="matchTimer"
+                                 aria-label="Tiempo del encuentro">
 
                                 00:00
 
@@ -603,24 +675,95 @@
 
                         </div>
 
+
+                        <!-- EQUIPO VISITANTE -->
+
                         <div class="team">
 
                             <div class="team-logo">
+
                                 <i data-lucide="shield"></i>
+
                             </div>
 
                             <h3 id="teamVisitante">—</h3>
 
+                            <div class="score-controls">
+
+                                <button type="button"
+                                        data-score="visitante"
+                                        data-delta="-1"
+                                        aria-label="Restar punto visitante"
+                                        disabled>
+
+                                    −
+
+                                </button>
+
+                                <button type="button"
+                                        data-score="visitante"
+                                        data-delta="1"
+                                        aria-label="Sumar punto visitante"
+                                        disabled>
+
+                                    +1
+
+                                </button>
+
+                            </div>
+
                         </div>
 
                     </div>
+
+
+                    <!-- CONTROLES DEL CRONÓMETRO -->
+
+                    <div class="timer-controls">
+
+                        <button type="button"
+                                id="pauseTimerBtn"
+                                class="secondary-button"
+                                disabled>
+
+                            <i data-lucide="pause"></i>
+                            Pausar
+
+                        </button>
+
+                        <button type="button"
+                                id="resumeTimerBtn"
+                                class="secondary-button"
+                                disabled>
+
+                            <i data-lucide="play"></i>
+                            Reanudar
+
+                        </button>
+
+                        <button type="button"
+                                id="resetTimerBtn"
+                                class="secondary-button"
+                                disabled>
+
+                            <i data-lucide="rotate-ccw"></i>
+                            Reiniciar tiempo
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- INFORMACIÓN COMPLEMENTARIA -->
 
                     <div class="match-information">
 
                         <div>
 
                             <i data-lucide="user-round"></i>
+
                             <small>Árbitro principal</small>
+
                             <strong id="selectedReferee">—</strong>
 
                         </div>
@@ -628,7 +771,9 @@
                         <div>
 
                             <i data-lucide="layers"></i>
+
                             <small>Categoría</small>
+
                             <strong id="selectedCategory">—</strong>
 
                         </div>
@@ -636,7 +781,9 @@
                         <div>
 
                             <i data-lucide="clock"></i>
+
                             <small>Horario</small>
+
                             <strong id="selectedSchedule">—</strong>
 
                         </div>
@@ -644,12 +791,17 @@
                         <div>
 
                             <i data-lucide="calendar-days"></i>
+
                             <small>Fecha</small>
+
                             <strong id="selectedDate">—</strong>
 
                         </div>
 
                     </div>
+
+
+                    <!-- ACCIONES DEL ENCUENTRO -->
 
                     <div class="match-actions">
 
@@ -695,12 +847,23 @@
 
                     </div>
 
+
+                    <!-- PIE DEL MARCADOR AMPLIADO -->
+
+                    <div class="scoreboard-footer">
+
+                        UNIVERSIDAD MOTOLINÍA DEL PEDREGAL
+
+                    </div>
+
                 </article>
 
             </div>
 
 
-            <!-- GRÁFICAS -->
+            <!-- =====================================
+                 GRÁFICAS ESTADÍSTICAS
+            ====================================== -->
 
             <div class="charts-grid">
 
@@ -722,27 +885,41 @@
                     </div>
 
                     <div class="chart-container">
+
                         <canvas id="refereesChart"></canvas>
+
                     </div>
 
                     <div class="chart-legend">
 
                         <div>
+
                             <span class="legend-dot green"></span>
+
                             En cancha
+
                             <strong id="chartActive">0</strong>
+
                         </div>
 
                         <div>
+
                             <span class="legend-dot blue"></span>
+
                             Disponibles
+
                             <strong id="chartAvailable">0</strong>
+
                         </div>
 
                         <div>
+
                             <span class="legend-dot orange"></span>
+
                             Pendientes
+
                             <strong id="chartPending">0</strong>
+
                         </div>
 
                     </div>
@@ -767,7 +944,9 @@
                     </div>
 
                     <div class="chart-container">
+
                         <canvas id="matchesChart"></canvas>
+
                     </div>
 
                 </article>
@@ -790,7 +969,9 @@
                     </div>
 
                     <div class="chart-container">
+
                         <canvas id="sportsChart"></canvas>
+
                     </div>
 
                 </article>
@@ -820,6 +1001,7 @@
                             data-go="agenda">
 
                         Ver agenda completa
+
                         <i data-lucide="arrow-right"></i>
 
                     </button>
@@ -874,7 +1056,9 @@
 
                     <h2>Canchas deportivas</h2>
 
-                    <p>Consulta y registro de espacios deportivos.</p>
+                    <p>
+                        Consulta y registro de espacios deportivos.
+                    </p>
 
                 </div>
 
@@ -889,13 +1073,14 @@
 
             </div>
 
-            <div class="courts-grid" id="allCourtsGrid"></div>
+            <div class="courts-grid"
+                 id="allCourtsGrid"></div>
 
         </section>
 
 
         <!-- =========================================
-             03. ÁRBITROS
+             03. GESTIÓN DE ÁRBITROS
         ========================================== -->
 
         <section class="page-section"
@@ -912,7 +1097,9 @@
 
                     <h2>Gestión de árbitros</h2>
 
-                    <p>Registro y disponibilidad del personal arbitral.</p>
+                    <p>
+                        Registro y disponibilidad del personal arbitral.
+                    </p>
 
                 </div>
 
@@ -945,7 +1132,10 @@
                     <select id="filterSport"
                             aria-label="Filtrar disciplina">
 
-                        <option value="">Todas las disciplinas</option>
+                        <option value="">
+                            Todas las disciplinas
+                        </option>
+
                         <option>Fútbol</option>
                         <option>Básquetbol</option>
                         <option>Voleibol</option>
@@ -955,7 +1145,10 @@
                     <select id="filterStatus"
                             aria-label="Filtrar estado">
 
-                        <option value="">Todos los estados</option>
+                        <option value="">
+                            Todos los estados
+                        </option>
+
                         <option>Disponible</option>
                         <option>En cancha</option>
                         <option>Pendiente</option>
@@ -1013,7 +1206,9 @@
 
                     <h2>Agenda deportiva</h2>
 
-                    <p>Organización de encuentros y horarios.</p>
+                    <p>
+                        Organización de encuentros y horarios.
+                    </p>
 
                 </div>
 
@@ -1035,18 +1230,35 @@
                     <select id="agendaDate"
                             aria-label="Filtrar jornada">
 
-                        <option value="">Todas las jornadas</option>
-                        <option value="2027-03-10">10 de marzo</option>
-                        <option value="2027-03-11">11 de marzo</option>
-                        <option value="2027-03-12">12 de marzo</option>
-                        <option value="2027-03-13">13 de marzo</option>
+                        <option value="">
+                            Todas las jornadas
+                        </option>
+
+                        <option value="2027-03-10">
+                            10 de marzo
+                        </option>
+
+                        <option value="2027-03-11">
+                            11 de marzo
+                        </option>
+
+                        <option value="2027-03-12">
+                            12 de marzo
+                        </option>
+
+                        <option value="2027-03-13">
+                            13 de marzo
+                        </option>
 
                     </select>
 
                     <select id="agendaSport"
                             aria-label="Filtrar deporte">
 
-                        <option value="">Todas las disciplinas</option>
+                        <option value="">
+                            Todas las disciplinas
+                        </option>
+
                         <option>Fútbol</option>
                         <option>Básquetbol</option>
                         <option>Voleibol</option>
@@ -1090,7 +1302,7 @@
 
 
         <!-- =========================================
-             05. ASIGNACIONES
+             05. ASIGNACIONES ARBITRALES
         ========================================== -->
 
         <section class="page-section"
@@ -1107,7 +1319,9 @@
 
                     <h2>Asignaciones arbitrales</h2>
 
-                    <p>Distribución del personal por encuentro.</p>
+                    <p>
+                        Distribución del personal por encuentro.
+                    </p>
 
                 </div>
 
@@ -1173,7 +1387,9 @@
 
                     <h2>Resultados</h2>
 
-                    <p>Consulta de marcadores y encuentros finalizados.</p>
+                    <p>
+                        Consulta de marcadores y encuentros finalizados.
+                    </p>
 
                 </div>
 
@@ -1239,7 +1455,9 @@
 
                     <h2>Incidencias</h2>
 
-                    <p>Registro y seguimiento de situaciones operativas.</p>
+                    <p>
+                        Registro y seguimiento de situaciones operativas.
+                    </p>
 
                 </div>
 
@@ -1306,7 +1524,9 @@
 
                     <h2>Estadísticas y reportes</h2>
 
-                    <p>Análisis de la operación arbitral del torneo.</p>
+                    <p>
+                        Análisis de la operación arbitral del torneo.
+                    </p>
 
                 </div>
 
@@ -1328,8 +1548,11 @@
                     <div class="panel-header">
 
                         <h3>
+
                             <i data-lucide="chart-column"></i>
+
                             Carga de trabajo arbitral
+
                         </h3>
 
                     </div>
@@ -1347,8 +1570,11 @@
                     <div class="panel-header">
 
                         <h3>
+
                             <i data-lucide="chart-column"></i>
+
                             Incidencias por jornada
+
                         </h3>
 
                     </div>
@@ -1384,7 +1610,9 @@
 
                     <h2>Configuración</h2>
 
-                    <p>Información general del torneo.</p>
+                    <p>
+                        Información general del torneo.
+                    </p>
 
                 </div>
 
@@ -1395,8 +1623,11 @@
                 <div class="panel-header">
 
                     <h3>
+
                         <i data-lucide="settings"></i>
+
                         Datos generales
+
                     </h3>
 
                 </div>
@@ -1455,6 +1686,7 @@
                             class="primary-button">
 
                         <i data-lucide="save"></i>
+
                         Guardar configuración
 
                     </button>
@@ -1475,7 +1707,7 @@
             </span>
 
             <span>
-                REFEREE CONTROL SYSTEM | Versión 1.0
+                REFEREE CONTROL SYSTEM | Versión 1.1
             </span>
 
         </footer>
@@ -1485,9 +1717,9 @@
 </div>
 
 
-<!-- =================================================
+<!-- =============================================
      VENTANAS EMERGENTES
-================================================== -->
+============================================== -->
 
 
 <!-- REGISTRAR ÁRBITRO -->
@@ -1642,6 +1874,7 @@
                     class="primary-button">
 
                 <i data-lucide="save"></i>
+
                 Registrar árbitro
 
             </button>
@@ -1819,7 +2052,9 @@
                         id="matchCourt"
                         required>
 
-                    <option value="">Seleccionar cancha</option>
+                    <option value="">
+                        Seleccionar cancha
+                    </option>
 
                 </select>
 
@@ -1912,7 +2147,9 @@
                     id="assignmentMatch"
                     required>
 
-                <option value="">Seleccionar encuentro</option>
+                <option value="">
+                    Seleccionar encuentro
+                </option>
 
             </select>
 
@@ -1926,7 +2163,9 @@
                     id="assignmentReferee"
                     required>
 
-                <option value="">Seleccionar árbitro</option>
+                <option value="">
+                    Seleccionar árbitro
+                </option>
 
             </select>
 
@@ -2021,7 +2260,9 @@
                     id="resultMatch"
                     required>
 
-                <option value="">Seleccionar encuentro</option>
+                <option value="">
+                    Seleccionar encuentro
+                </option>
 
             </select>
 
@@ -2119,7 +2360,9 @@
                     id="incidentCourt"
                     required>
 
-                <option value="">Seleccionar cancha</option>
+                <option value="">
+                    Seleccionar cancha
+                </option>
 
             </select>
 
@@ -2225,6 +2468,9 @@
 <div class="toast-container"
      id="toastContainer"
      aria-live="polite"></div>
+
+
+<!-- AVISO SIN JAVASCRIPT -->
 
 <noscript>
 
